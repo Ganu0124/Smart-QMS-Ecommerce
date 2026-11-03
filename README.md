@@ -1,6 +1,4 @@
-# SmartQMS — E-Commerce Quality Management Suite
 
-<div align="center">
 
 ![SmartQMS Animated Walkthrough](docs/assets/smartqms_demo.webp)
 
