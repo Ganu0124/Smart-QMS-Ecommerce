@@ -1,0 +1,38 @@
+Requirement_Code,Title,Category,Design_Reference,Test_Case_IDs,Code_References,Verification_Status,Coverage_Status
+REQ-01-001,Idempotent Payment Processing & Duplicate Prevention,functional,ARCH-SPEC-FUNCTIONAL,"TC-01-001, TC-01-004, TC-01-005, TC-01-009, TC-01-010",app/modules/functional/service.py,Verified,Covered
+REQ-01-002,Atomic Shopping Cart Pricing & Discount Calculation,functional,ARCH-SPEC-FUNCTIONAL,"TC-01-002, TC-01-006, TC-01-008",app/modules/functional/service.py,Verified,Covered
+REQ-01-003,Customer Authentication & Session Protection,functional,ARCH-SPEC-FUNCTIONAL,"TC-01-007, TC-01-012",app/modules/functional/service.py,Verified,Covered
+REQ-01-004,Real-Time Inventory Reservation & Stock Concurrency,functional,ARCH-SPEC-FUNCTIONAL,"TC-01-003, TC-01-011",app/modules/functional/service.py,Verified,Covered
+REQ-01-005,Customer Returns & Refund Workflow,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Pending,Uncovered
+REQ-01-006,Store Raw Passwords in Session Cache for Rapid Checkout [Demonstration Data],security,ARCH-SPEC-SECURITY,None,app/modules/security/service.py,Pending,Uncovered
+REQ-ECOM-001,Idempotent Payment Webhook Ingestion Guard,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-002,Payment Gateway Timeout & Auto-Recovery Protocol,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-003,Automated Instant Customer Refund Processing,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-004,Sitewide Percentage Coupon Recalculation Engine,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-005,Manufacturer Fixed-Amount Coupon Deductions,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-006,High-Concurrency Checkout Response Time Target (p95 < 3s),functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-007,PCI-DSS Zero-Cardholder Data Storage Standard,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-008,Real-Time Stock Reservation During Active Checkout,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-009,Flash-Sale Concurrent Inventory Mutex Lock,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-010,Abandoned Cart Notification & Recovery Dispatch,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-011,Real-Time Delivery Tracking & Status Progression,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-012,Automated Courier Partner Routing SLA Selection,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-013,Tiered Customer Loyalty Rewards Points Accrual,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-014,Multi-Currency Real-Time Exchange Rate Conversion,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-015,Dynamic ZIP and Country Tax Calculation Engine,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-016,Frictionless Guest Checkout with One-Time Security Token,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-017,Automated PDF Invoice Generation & Secure Dispatch,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-018,Order Cancellation Window Before Warehouse Dispatch,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-019,Return Merchandise Authorization (RMA) Self-Service Workflow,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-020,Automated Warehouse Batch Reconciliation,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-021,Fast and User-Friendly Customer Support Live Chat,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-ECOM-022,Strict Single Coupon Execution Policy,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Verified,Uncovered
+REQ-01-029,Evidence Ledger Verification Requirement,functional,ARCH-SPEC-FUNCTIONAL,None,app/modules/functional/service.py,Pending,Uncovered
+
+# --- CRYPTOGRAPHIC GOVERNANCE VERIFICATION ---
+# Exported At: 2026-11-26T03:46:10.272112+00:00
+# Evidence Ledger Head Hash: fb2f3d12e50f5e77a0037c8b5a55166a74cee8bfad31b36f02e29c2b80b3baaa
+# Module: rtm
+# Record Count: 29
+# Verification Authority: ShopAssure QMS Integrity Engine
+# Framework Alignment: Uses concepts from ISO 9001, ISO/IEC/IEEE 12207, IEEE 730, IEEE 829, CMMI-DEV v2.0 (not formally assessed)

@@ -1,0 +1,21 @@
+ID,QMS_ID,Metric_Code,Name,Target_Value,Current_Value,Unit,Status,Trend
+1,AMS-ECOM-OBJ-0697,AMS-ECOM-OBJ-0697,Prevent Duplicate Payment Processing,,99.5%,incidents,at_risk,Stable
+2,AMS-ECOM-OBJ-0698,AMS-ECOM-OBJ-0698,Automated Test Suite Pass Rate,90.0,99.5%,%,in_progress,Stable
+3,AMS-ECOM-OBJ-0699,AMS-ECOM-OBJ-0699,Complete Mandatory Code Reviews Before Release,100.0,99.5%,%,achieved,Stable
+4,AMS-ECOM-OBJ-0700,AMS-ECOM-OBJ-0700,Ensure Product Prices Match Approved Requirements,100.0,99.5%,%,achieved,Stable
+5,AMS-ECOM-OBJ-0701,AMS-ECOM-OBJ-0701,Protect Customer and Transaction Data,100.0,99.5%,%,achieved,Stable
+6,AMS-ECOM-OBJ-0702,AMS-ECOM-OBJ-0702,Maintain Accurate Order and Inventory Records,100.0,99.5%,%,in_progress,Stable
+7,AMS-ECOM-OBJ-0703,AMS-ECOM-OBJ-0703,Detect Critical Defects Before Production Deployment,100.0,99.5%,%,in_progress,Stable
+8,AMS-ECOM-OBJ-0704,AMS-ECOM-OBJ-0704,Zero Open Critical/High Transaction Defects at Release,,99.5%,defects,achieved,Stable
+9,AMS-ECOM-OBJ-0705,AMS-ECOM-OBJ-0705,100% Match Between Displayed Product Data and Master Catalogue,100.0,99.5%,%,in_progress,Stable
+10,AMS-ECOM-OBJ-0706,AMS-ECOM-OBJ-0706,100% of Requirements Reviewed and Baselined Before Design Sign-Off,100.0,99.5%,%,achieved,Stable
+11,AMS-ECOM-OBJ-0707,AMS-ECOM-OBJ-0707,Defect Removal Efficiency of at Least 90% Prior to UAT,90.0,99.5%,%,in_progress,Stable
+12,AMS-ECOM-OBJ-0708,AMS-ECOM-OBJ-0708,100% of Required Governance Reviews Recorded Before Release,100.0,99.5%,%,achieved,Stable
+
+# --- CRYPTOGRAPHIC GOVERNANCE VERIFICATION ---
+# Exported At: 2026-11-26T03:46:10.285074+00:00
+# Evidence Ledger Head Hash: fb2f3d12e50f5e77a0037c8b5a55166a74cee8bfad31b36f02e29c2b80b3baaa
+# Module: metrics
+# Record Count: 12
+# Verification Authority: ShopAssure QMS Integrity Engine
+# Framework Alignment: Uses concepts from ISO 9001, ISO/IEC/IEEE 12207, IEEE 730, IEEE 829, CMMI-DEV v2.0 (not formally assessed)

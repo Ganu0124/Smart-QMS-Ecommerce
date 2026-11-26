@@ -64,7 +64,39 @@ def seed_database(db: Session):
         role="reviewer",
         must_change_password=False
     )
-    db.add_all([admin, qamanager, dev, tester, reviewer])
+    ceo = User(
+        username="ceo",
+        email="ceo@smartqms.io",
+        full_name="Franklin Moore (Chief Executive Officer)",
+        hashed_password=hash_password("Ceo@12345"),
+        role="CEO",
+        must_change_password=False
+    )
+    lead_ba = User(
+        username="lead_ba",
+        email="lead_ba@smartqms.io",
+        full_name="Alice Chen (Lead Business Analyst)",
+        hashed_password=hash_password("Ba@12345"),
+        role="BA Team",
+        must_change_password=False
+    )
+    architect = User(
+        username="architect",
+        email="architect@smartqms.io",
+        full_name="Carlos Mendez (Technical Architect)",
+        hashed_password=hash_password("Arch@12345"),
+        role="Technical Architect",
+        must_change_password=False
+    )
+    qa_lead = User(
+        username="qa_lead",
+        email="qa_lead@smartqms.io",
+        full_name="David Kim (Senior QA Lead)",
+        hashed_password=hash_password("Qa@12345"),
+        role="QA Lead",
+        must_change_password=False
+    )
+    db.add_all([admin, qamanager, dev, tester, reviewer, ceo, lead_ba, architect, qa_lead])
     db.commit()
 
     # 2. Project
@@ -657,7 +689,7 @@ def seed_database(db: Session):
         db.add(tc)
     db.commit()
 
-    # 8. Defects (Including the central duplicate payment defect!)
+    # 8. Defects (Covering the full E-Commerce Transaction Taxonomy)
     print("Creating defects...")
     def1 = Defect(
         defect_code="DEF-01-001",
@@ -666,7 +698,8 @@ def seed_database(db: Session):
         test_case_id=4, # Linked to TC-01-004!
         title="Critical: Duplicate Payment Deduction Occurs on Concurrent Webhook Retries",
         description="When payment gateway sends concurrent duplicate webhook notifications for a single checkout, both callback threads proceed past the validation check simultaneously, executing double deduction on customer credit card and generating two invoice records.",
-        category="payment_transaction",
+        category="transaction",
+        sub_type="TXN-DUP",
         severity="critical",
         priority="critical",
         affected_module="Payment Gateway / Webhook Handler",
@@ -676,10 +709,12 @@ def seed_database(db: Session):
         assigned_to_id=dev.id,
         status="open", # Open initially! This is the central blocker for Release 1.0!
         retest_result="pending",
+        phase_injected="Code",
+        phase_detected="Test",
         is_production_leakage=0,
         root_cause="The webhook receiver checked database for existing transaction_id using standard SELECT without an advisory lock or unique constraint index, creating a race window between query and insert.",
-        corrective_action="Add unique database constraint on (payment_provider, transaction_id) and implement Redis distributed mutex lock (Redlock) during webhook processing.",
-        preventive_action="Mandate automated multi-threaded concurrency tests for all payment and financial ledger endpoints before staging deployment."
+        corrective_action="Add unique database constraint on (payment_provider, transaction_id) and implement idempotency guard during webhook processing.",
+        preventive_action="Add duplicate-submit and webhook-replay cases to the design checklist and regression suite."
     )
 
     def2 = Defect(
@@ -689,7 +724,8 @@ def seed_database(db: Session):
         test_case_id=2,
         title="Rounding Inconsistency in Cart Subtotal Display with Fractional Coupons",
         description="Applying a 15% discount to items with odd cent values caused a 1-cent mismatch between itemized summary and grand total.",
-        category="data_integrity",
+        category="transaction",
+        sub_type="TXN-AMT",
         severity="medium",
         priority="medium",
         affected_module="Shopping Cart Service",
@@ -699,9 +735,12 @@ def seed_database(db: Session):
         assigned_to_id=dev.id,
         status="closed",
         retest_result="passed",
-        root_cause="Python float arithmetic used instead of Decimal.",
-        corrective_action="Switched cart currency calculation engine to Python Decimal with ROUND_HALF_EVEN.",
-        preventive_action="Added unit test matrix with 100 random fractional currency amounts.",
+        phase_injected="Requirements",
+        phase_detected="UAT", # Escaped to UAT!
+        is_production_leakage=0,
+        root_cause="Python float arithmetic used instead of Decimal; rounding and promotion rules unspecified in requirements.",
+        corrective_action="Fix the calculation and recompute affected orders using Python Decimal with ROUND_HALF_EVEN.",
+        preventive_action="Specify rounding and promotion rules in requirements and add property-based tests.",
         resolution_notes="Fixed in PR #108. Verified with 100 test cases.",
         closed_at=datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)
     )
@@ -714,6 +753,7 @@ def seed_database(db: Session):
         title="Admin User Management Missing Rate Limiting on Login Route",
         description="Brute force login attempts on /api/auth/login did not trigger temporary IP lockout.",
         category="security",
+        sub_type=None,
         severity="high",
         priority="high",
         affected_module="Authentication Service",
@@ -723,6 +763,9 @@ def seed_database(db: Session):
         assigned_to_id=dev.id,
         status="closed",
         retest_result="passed",
+        phase_injected="Code",
+        phase_detected="Test",
+        is_production_leakage=0,
         root_cause="Rate limiting middleware was only active on customer routes.",
         corrective_action="Extended IP and username based rate limiter to all /api/auth routes.",
         preventive_action="Security automated suite updated to test brute-force on all entry points.",
@@ -730,7 +773,147 @@ def seed_database(db: Session):
         closed_at=datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=3)
     )
 
-    db.add_all([def1, def2, def3])
+    def4 = Defect(
+        defect_code="DEF-01-004",
+        project_id=project.id,
+        requirement_id=req1.id,
+        test_case_id=1,
+        title="Payment Authorization Captured on Gateway But Order Creation Failed on Database Timeout",
+        description="When payment gateway authorized payment but database connection experienced timeout during order record creation, the customer card was debited while no order record existed.",
+        category="transaction",
+        sub_type="TXN-FAIL",
+        severity="high",
+        priority="high",
+        affected_module="Payment Gateway / Order Settlement",
+        steps_to_reproduce="1. Submit checkout.\n2. Inject network timeout between gateway authorization and order table insert.\n3. Check payment status and order table.",
+        expected_result="Automatic compensation hook voids authorization or completes order creation via reconciliation queue.",
+        actual_result="Payment left captured with no corresponding order row.",
+        assigned_to_id=dev.id,
+        status="closed",
+        retest_result="passed",
+        phase_injected="Design",
+        phase_detected="Test",
+        is_production_leakage=0,
+        root_cause="No atomic handling, compensation transaction or reconciliation between gateway authorization and order persistence.",
+        corrective_action="Fix the failing step and refund or complete affected orders via automated compensation handler.",
+        preventive_action="Daily payment-to-order reconciliation and an atomic-handling design checklist item.",
+        resolution_notes="Integrated transactional outbox pattern and compensation webhook handler.",
+        closed_at=datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=4)
+    )
+
+    def5 = Defect(
+        defect_code="DEF-01-005",
+        project_id=project.id,
+        requirement_id=req1.id,
+        test_case_id=5,
+        title="Order Status Prematurely Marked Shipped While Payment Settlement Pending",
+        description="Fulfillment dispatch service consumed order creation event and marked shipment dispatched before payment gateway settled authorization.",
+        category="transaction",
+        sub_type="TXN-STATE",
+        severity="medium",
+        priority="medium",
+        affected_module="Fulfillment Service",
+        steps_to_reproduce="1. Create order with asynchronous bank transfer.\n2. Observe fulfillment status while payment in pending state.",
+        expected_result="Fulfillment dispatch blocked until payment status is captured/settled.",
+        actual_result="Order transitioned to shipped while payment unsettled.",
+        assigned_to_id=dev.id,
+        status="closed",
+        retest_result="passed",
+        phase_injected="Design",
+        phase_detected="Test",
+        is_production_leakage=0,
+        root_cause="State machine transition rules not strictly enforced on fulfillment dispatch worker.",
+        corrective_action="Repair invalid transitions and stuck orders; add guard condition requiring captured payment before dispatch.",
+        preventive_action="Formal state machine reviewed at every design baseline.",
+        resolution_notes="State machine verification added in PR #114.",
+        closed_at=datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=5)
+    )
+
+    def6 = Defect(
+        defect_code="DEF-01-006",
+        project_id=project.id,
+        requirement_id=req3.id,
+        test_case_id=3,
+        title="Flash Sale Cart Oversell on Concurrent Stock Depletion",
+        description="Concurrent checkout sessions during flash sale allowed 12 orders to complete for product with stock limit of 10 units.",
+        category="transaction",
+        sub_type="TXN-INV",
+        severity="high",
+        priority="high",
+        affected_module="Inventory Service",
+        steps_to_reproduce="1. Set item stock to 10.\n2. Execute 15 simultaneous checkout requests.\n3. Check resulting inventory balance.",
+        expected_result="Exactly 10 orders succeed; remaining 5 receive out-of-stock notification.",
+        actual_result="12 orders completed due to race condition in read-modify-write cycle.",
+        assigned_to_id=dev.id,
+        status="closed",
+        retest_result="passed",
+        phase_injected="Code",
+        phase_detected="Production", # Escaped to Production!
+        is_production_leakage=1,
+        root_cause="Inventory service performed stock check with dirty read without database row-level locking or reservation.",
+        corrective_action="Fix the race condition and restore counts; implement atomic decrement: UPDATE stock SET qty = qty - 1 WHERE qty > 0.",
+        preventive_action="Reservation design review and concurrent-checkout load tests.",
+        resolution_notes="Atomic reservation implemented with SQL row lock.",
+        closed_at=datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=6)
+    )
+
+    def7 = Defect(
+        defect_code="DEF-01-007",
+        project_id=project.id,
+        requirement_id=req2.id,
+        test_case_id=2,
+        title="Stale Product Variant Pricing Display on Cached Catalog Pages",
+        description="Updated pricing for color variant failed to invalidate CDN edge cache, showing outdated discounted price in catalog while cart computed current price.",
+        category="data_integrity",
+        sub_type="DAT-PROD",
+        severity="medium",
+        priority="medium",
+        affected_module="Product Catalog Service",
+        steps_to_reproduce="1. Update variant price in admin.\n2. Query public catalog endpoint without cache-bust header.",
+        expected_result="Catalog displays updated variant price immediately.",
+        actual_result="Outdated cached price shown until TTL expiration.",
+        assigned_to_id=dev.id,
+        status="closed",
+        retest_result="passed",
+        phase_injected="Design",
+        phase_detected="Test",
+        is_production_leakage=0,
+        root_cause="Catalog cache invalidation event dropped on variant updates.",
+        corrective_action="Correct catalog database entry and purge product cache.",
+        preventive_action="Automated product feed schema validation and visual regression checks.",
+        resolution_notes="Event-driven cache invalidation deployed.",
+        closed_at=datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)
+    )
+
+    def8 = Defect(
+        defect_code="DEF-01-008",
+        project_id=project.id,
+        requirement_id=req1.id,
+        test_case_id=10,
+        title="Missing Carrier Tracking Event Webhook Ingestion on Delayed Logistics Dispatch",
+        description="Courier tracking webhook callback with custom exception status failed payload schema validation, dropping tracking history update.",
+        category="functional",
+        sub_type="DLV",
+        severity="low",
+        priority="low",
+        affected_module="Logistics Integration Service",
+        steps_to_reproduce="1. Receive carrier webhook with status 'EXCEPTION_WEATHER_HOLD'.",
+        expected_result="Event accepted, parsed, and tracking timeline updated.",
+        actual_result="HTTP 400 returned to carrier webhook dispatcher.",
+        assigned_to_id=dev.id,
+        status="closed",
+        retest_result="passed",
+        phase_injected="Code",
+        phase_detected="Test",
+        is_production_leakage=0,
+        root_cause="Logistics webhook schema did not support custom courier exception event payloads.",
+        corrective_action="Re-query carrier API and backfill tracking milestones.",
+        preventive_action="Carrier integration contract tests and webhook dead-letter queues.",
+        resolution_notes="Relaxed schema validator to accept carrier exception payloads.",
+        closed_at=datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=8)
+    )
+
+    db.add_all([def1, def2, def3, def4, def5, def6, def7, def8])
     db.commit()
 
     # 9. Corrective and Preventive Actions (CAPA)
@@ -766,6 +949,10 @@ def seed_database(db: Session):
     db.add(rel1)
     db.commit()
     db.refresh(rel1)
+
+    # 11. Seed RDM (Requirements Development & Management) Demonstration Data
+    from app.database.init_db import seed_rdm_demo_data
+    seed_rdm_demo_data(db, project.id)
 
     # Evaluate Release 1 - will be BLOCKED due to DEF-01-001 and TC-01-004!
     evaluate_release_gate(db, rel1, qamanager)

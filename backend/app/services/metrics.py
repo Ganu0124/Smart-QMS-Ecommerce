@@ -137,11 +137,32 @@ def calculate_quality_metrics(db: Session, project_id: int = None) -> QualityMet
         "Low": len([d for d in all_defects if d.severity == "low"]),
     }
 
-    categories = ["functional", "payment_transaction", "security", "performance", "data_integrity", "usability", "requirements", "design", "testing", "documentation"]
-    category_breakdown = {
-        c.replace("_", " ").title(): len([d for d in all_defects if d.category == c])
-        for c in categories
-    }
+    # 10 categories (standardized category group 'transaction' replacing legacy 'payment_transaction')
+    categories = ["transaction", "functional", "security", "performance", "data_integrity", "usability", "requirements", "design", "testing", "documentation"]
+    category_breakdown = {}
+    for c in categories:
+        if c == "transaction":
+            count = len([d for d in all_defects if d.category in ("transaction", "payment_transaction")])
+        else:
+            count = len([d for d in all_defects if d.category == c])
+        category_breakdown[c.replace("_", " ").title()] = count
+
+    # Sub-type breakdown
+    from app.core.defect_taxonomy import SUB_TYPES, calculate_dre
+    subtype_breakdown = {}
+    for code in SUB_TYPES.keys():
+        count = len([
+            d for d in all_defects
+            if d.sub_type == code or (code == "TXN-DUP" and d.category in ("transaction", "payment_transaction") and not d.sub_type)
+        ])
+        subtype_breakdown[code] = count
+
+    # Severity-weighted points (Critical=10, High=5, Medium=2, Low=1)
+    sev_weights = {"critical": 10, "high": 5, "medium": 2, "low": 1}
+    severity_weighted_points = sum(sev_weights.get((d.severity or "medium").lower(), 2) for d in all_defects)
+
+    # Defect Removal Efficiency (DRE = defects found before UAT / all defects * 100)
+    dre = calculate_dre(all_defects)
 
     all_tc = test_query.all()
     test_status_breakdown = {
@@ -158,12 +179,15 @@ def calculate_quality_metrics(db: Session, project_id: int = None) -> QualityMet
         test_pass_rate=round(test_pass_rate, 1),
         defect_density=round(defect_density, 2),
         defect_leakage=round(leakage_rate, 1),
+        defect_removal_efficiency=round(dre, 1),
+        severity_weighted_points=float(severity_weighted_points),
         mean_time_to_resolve_hours=round(mttr_hours, 1),
         capa_closure_rate=round(capa_closure_rate, 1),
         open_critical_high_defects=open_critical_high,
         release_gate_pass_rate=round(gate_pass_rate, 1),
         severity_breakdown=severity_breakdown,
         category_breakdown=category_breakdown,
+        subtype_breakdown=subtype_breakdown,
         test_status_breakdown=test_status_breakdown,
     )
 

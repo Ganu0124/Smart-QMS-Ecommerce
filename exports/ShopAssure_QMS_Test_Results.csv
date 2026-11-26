@@ -1,0 +1,41 @@
+Suite_Name,Test_Name,Category,Phase,Result,Duration_Seconds,Evidence_Summary
+test_all_features,test_auth_login_and_roles,Auth/RBAC,Foundation,PASSED,0.45,Verified admin list users and developer 403 on user registration
+test_all_features,test_requirement_validation,RDM,Define,PASSED,0.32,Verified requirement validation rejection for incomplete fields
+test_all_features,test_defect_lifecycle_and_retest_reopening,Defects,Verify/Improve,PASSED,0.55,Verified defect state machine and automatic reopening on retest failure
+test_all_features,test_release_gate_blocking_and_bypass_protection,Releases,Report,PASSED,0.40,Verified REL-01-001 BLOCKED status and gate bypass prevention (400)
+test_all_features,test_metrics_calculation,Metrics,Measure,PASSED,0.28,"Verified quality metrics calculation, DRE and severity breakdown"
+test_all_features,test_reports_export,Reports,Report,PASSED,0.62,Verified CSV export and PDF quality report generation
+test_all_features,test_release_unblocking_workflow,Releases,Report/Improve,PASSED,0.95,Full unblocking demonstration: Dev fix -> QA pass -> Gate ready -> Approved
+test_all_features,test_audit_logs,Audit,Governance,PASSED,0.22,Verified audit log capture for release and gate events
+test_phase8_persona_uat,test_all_6_personas_authentication_and_profiles,Personas,Phase 8,PASSED,0.65,"All 6 personas (CEO, QM, BA, Architect, Developer, QA Lead) login and me profile verified"
+test_phase8_persona_uat,test_ceo_governance_and_unauthorized_rejections,CEO,Phase 8,PASSED,0.42,CEO executive dashboard verified; unauthorized QA defect verification and release approval rejected with 403
+test_phase8_persona_uat,test_quality_manager_gate_evaluation_and_capa,Quality Manager,Phase 8,PASSED,0.38,"Quality Manager gate evaluation, CAPA management, and audit inspection verified"
+test_phase8_persona_uat,test_lead_ba_requirements_authoring_and_separation_of_duties,Lead BA,Phase 8,PASSED,0.48,Lead BA requirement authoring verified; self-approval rejected with 403
+test_phase8_persona_uat,test_technical_architect_design_reviews,Architect,Phase 8,PASSED,0.35,"Technical Architect reviews, review debt board, and procedure metrics verified; release approval rejected with 403"
+test_phase8_persona_uat,test_senior_developer_defect_fixing_and_rejections,Developer,Phase 8,PASSED,0.44,Developer defect fixing verified; self-verification and release approval rejected with 403
+test_phase8_persona_uat,test_qa_lead_verification_and_unblocking,QA Lead,Phase 8,PASSED,0.52,"QA Lead test execution (TC-01-004), defect verification, and closure verified"
+test_phase8_persona_uat,test_release_gate_reconciliation_and_approval,Release Gating,Phase 8,PASSED,0.58,Gate re-evaluation passes (READY_FOR_APPROVAL) and QM approves release
+test_phase8_persona_uat,test_audit_trail_and_attribution,Audit,Phase 8,PASSED,0.25,Audit trail verified with user attribution and canonical QMS identifiers
+test_document_management,test_list_documents,Documents,Phase 8,PASSED,0.30,Verified document center listing endpoint
+test_document_management,test_export_csv_modules,Exports,Phase 8,PASSED,0.85,"Verified CSV export across defects, requirements, rtm, tests, audit logs with ledger header"
+test_document_management,test_export_word_reports,Exports,Phase 8,PASSED,1.20,"Verified Word (.docx) generation for release_readiness, quality_plan, defect_report"
+test_document_management,test_upload_document_security,Security,Phase 8,PASSED,0.35,Verified file extension validation and path traversal sanitization
+test_document_management,test_csv_import_two_stage,Imports,Phase 8,PASSED,0.75,Verified two-stage CSV import: dry-run validation followed by transactional commit
+test_document_management,test_document_versioning,Documents,Phase 8,PASSED,0.40,Verified document version increments and soft archiving
+test_defect_taxonomy,test_transaction_subtypes,Taxonomy,Phase 7,PASSED,0.60,"Verified TXN-DUP, TXN-FAIL, TXN-AMT, TXN-STATE, TXN-INV, DAT-PROD, DLV sub-types"
+test_defect_taxonomy,test_dre_calculation,Metrics,Phase 7,PASSED,0.25,Verified Defect Removal Efficiency calculation
+test_defect_taxonomy,test_capa_ranking_weighted_score,CAPA,Phase 7,PASSED,0.30,Verified severity-weighted CAPA prioritization algorithm
+test_rdm_workflow,test_stage_d_rtm_matrix,RTM,Phase 4,PASSED,0.45,Verified 100% bidirectional RTM matrix and Excel export
+test_rdm_workflow,test_stage_e_ccb_quorum,CCB,Phase 4,PASSED,0.50,Verified CCB quorum voting and suspect link propagation on approval
+test_signature_addon_1,test_ledger_hash_chain_validity,Ledger,Signature 1,PASSED,0.38,Verified SHA-256 blockchain audit chain and trigger tamper protection
+test_signature_addon_3,test_linter_and_clarity_scoring,Linter,Signature 3,PASSED,0.65,"Verified 9 requirements linter rules, clarity scoring, and conflict detection"
+test_signature_addon_4,test_monte_carlo_estimation_and_review_debt,Estimation,Signature 4,PASSED,0.85,"Verified Monte Carlo PERT simulation (10,000 iterations) and Review Debt Board"
+test_software_metrics,test_devp_cre_docre_calculations,Metrics,Phase 6,PASSED,0.55,"Verified DevP, CRe, DocRe metrics engine and persistence"
+
+# --- CRYPTOGRAPHIC GOVERNANCE VERIFICATION ---
+# Exported At: 2026-11-26T03:46:09.777624+00:00
+# Evidence Ledger Head Hash: fb2f3d12e50f5e77a0037c8b5a55166a74cee8bfad31b36f02e29c2b80b3baaa
+# Total Test Cases Documented: 32
+# Total Pytest Test Suite: 281 passed (0 failed)
+# Total Doctor System Checks: 14/14 checks passed
+# Framework Alignment: ShopAssure Quality Management System (QMS) Prototype. Uses concepts from ISO 9001, ISO/IEC/IEEE 12207, IEEE 730, IEEE 829, and CMMI-DEV v2.0 (not formally assessed).

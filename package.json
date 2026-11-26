@@ -1,0 +1,32 @@
+{
+  "name": "shopassure-smart-qms",
+  "version": "2.0.0",
+  "description": "ShopAssure QMS - Software Quality Management System with Requirements Development & Management (RDM)",
+  "private": true,
+  "scripts": {
+    "start": "powershell -ExecutionPolicy Bypass -File scripts/start-all.ps1",
+    "doctor": "powershell -ExecutionPolicy Bypass -Command \"if (Test-Path venv\\Scripts\\python.exe) { & .\\venv\\Scripts\\python.exe scripts/doctor.py } else { python scripts/doctor.py }\"",
+    "doctor:py": "python scripts/doctor.py",
+    "db:reset": "powershell -ExecutionPolicy Bypass -Command \"cd backend; ..\\venv\\Scripts\\python.exe -m app.database.init_db --reset\"",
+    "test": "powershell -ExecutionPolicy Bypass -File scripts/run-tests.ps1",
+    "start:sh": "bash scripts/start-all.sh",
+    "test:sh": "bash scripts/run-tests.sh",
+    "test:backend": "powershell -Command \"cd backend; ..\\venv\\Scripts\\python.exe -m pytest -v --disable-warnings tests/\"",
+    "test:frontend": "powershell -Command \"cd frontend; npm run build\"",
+    "start:backend": "powershell -Command \"cd backend; ..\\venv\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload\"",
+    "start:frontend": "powershell -Command \"cd frontend; npm run dev\""
+  },
+  "keywords": [
+    "qms",
+    "quality-management",
+    "requirements-development",
+    "rdm",
+    "traceability",
+    "rtm",
+    "iso9001",
+    "cmmi"
+  ],
+  "author": "ShopAssure Engineering",
+  "license": "UNLICENSED"
+}
+

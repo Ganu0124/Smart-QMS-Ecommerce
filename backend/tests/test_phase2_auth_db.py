@@ -140,6 +140,8 @@ def test_1_database_initialization(db_session: Session):
 # =========================================================================
 def test_2_user_creation(db_session: Session):
     """Verify user creation with fields, roles, and timezone-aware timestamps."""
+    db_session.query(User).filter(User.username == "integration_user").delete()
+    db_session.commit()
     email = f"testuser_{datetime.now(timezone.utc).timestamp()}@smartqms.io"
     user = User(
         full_name="Integration Tester",
@@ -290,8 +292,9 @@ def test_8_role_based_permissions(client: TestClient):
     assert dev_create_res.status_code == 403
 
     # 3. Tester CANNOT create projects (Forbidden 403)
+    proj_code = f"TEST-PROJ-{int(datetime.now(timezone.utc).timestamp())}"
     proj_payload = {
-        "project_code": "TEST-PROJ-99",
+        "project_code": proj_code,
         "name": "Unauthorized Project",
         "status": "active"
     }

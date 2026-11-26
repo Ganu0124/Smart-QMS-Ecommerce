@@ -1,0 +1,17 @@
+ID,QMS_ID,Defect_Code,Title,Severity,Priority,Status,Category,Sub_Type,Root_Cause,Detection_Phase,Created_At
+1,AMS-ECOM-DEF-0961,DEF-01-001,Critical: Duplicate Payment Deduction Occurs on Concurrent Webhook Retries,critical,critical,open,transaction,TXN-DUP,"The webhook receiver checked database for existing transaction_id using standard SELECT without an advisory lock or unique constraint index, creating a race window between query and insert.",Test,2026-11-26T03:44:00.915832
+2,AMS-ECOM-DEF-0962,DEF-01-002,Rounding Inconsistency in Cart Subtotal Display with Fractional Coupons,medium,medium,resolved,transaction,TXN-AMT,Python float arithmetic used instead of Decimal; rounding and promotion rules unspecified in requirements.,UAT,2026-11-26T03:44:00.915832
+3,AMS-ECOM-DEF-0963,DEF-01-003,Admin User Management Missing Rate Limiting on Login Route,high,high,closed,security,,Rate limiting middleware was only active on customer routes.,Test,2026-11-26T03:44:00.915832
+4,AMS-ECOM-DEF-0964,DEF-01-004,Payment Authorization Captured on Gateway But Order Creation Failed on Database Timeout,high,high,closed,transaction,TXN-FAIL,"No atomic handling, compensation transaction or reconciliation between gateway authorization and order persistence.",Test,2026-11-26T03:44:00.915832
+5,AMS-ECOM-DEF-0965,DEF-01-005,Order Status Prematurely Marked Shipped While Payment Settlement Pending,medium,medium,closed,transaction,TXN-STATE,State machine transition rules not strictly enforced on fulfillment dispatch worker.,Test,2026-11-26T03:44:00.915832
+6,AMS-ECOM-DEF-0966,DEF-01-006,Flash Sale Cart Oversell on Concurrent Stock Depletion,high,high,closed,transaction,TXN-INV,Inventory service performed stock check with dirty read without database row-level locking or reservation.,Production,2026-11-26T03:44:00.915832
+7,AMS-ECOM-DEF-0967,DEF-01-007,Stale Product Variant Pricing Display on Cached Catalog Pages,medium,medium,closed,data_integrity,DAT-PROD,Catalog cache invalidation event dropped on variant updates.,Test,2026-11-26T03:44:00.915832
+8,AMS-ECOM-DEF-0968,DEF-01-008,Missing Carrier Tracking Event Webhook Ingestion on Delayed Logistics Dispatch,low,low,closed,functional,DLV,Logistics webhook schema did not support custom courier exception event payloads.,Test,2026-11-26T03:44:00.915832
+
+# --- CRYPTOGRAPHIC GOVERNANCE VERIFICATION ---
+# Exported At: 2026-11-26T03:46:10.278155+00:00
+# Evidence Ledger Head Hash: fb2f3d12e50f5e77a0037c8b5a55166a74cee8bfad31b36f02e29c2b80b3baaa
+# Module: defects
+# Record Count: 8
+# Verification Authority: ShopAssure QMS Integrity Engine
+# Framework Alignment: Uses concepts from ISO 9001, ISO/IEC/IEEE 12207, IEEE 730, IEEE 829, CMMI-DEV v2.0 (not formally assessed)

@@ -1,6 +1,6 @@
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 import datetime
-from pydantic import BaseModel, EmailStr, Field, ConfigDict
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, model_validator
 
 # ----------------- User Schemas -----------------
 class UserLogin(BaseModel):
@@ -89,10 +89,14 @@ class QualityObjectiveCreate(BaseModel):
     due_date: Optional[datetime.datetime] = None
     priority: Optional[str] = "high"
     status: str = "in_progress"
+    # Objective attributes tied to organization problems
+    measure: Optional[str] = None
+    data_source: Optional[str] = None
+    problem_addressed: Optional[str] = None
+    responsible_owner: Optional[str] = None
     # Compatibility
     measurable_target: Optional[str] = None
     metric_key: Optional[str] = None
-    responsible_owner: Optional[str] = None
     deadline: Optional[datetime.datetime] = None
 
 class QualityObjectiveUpdate(BaseModel):
@@ -106,10 +110,13 @@ class QualityObjectiveUpdate(BaseModel):
     due_date: Optional[datetime.datetime] = None
     priority: Optional[str] = None
     status: Optional[str] = None
+    measure: Optional[str] = None
+    data_source: Optional[str] = None
+    problem_addressed: Optional[str] = None
+    responsible_owner: Optional[str] = None
     # Compatibility
     measurable_target: Optional[str] = None
     metric_key: Optional[str] = None
-    responsible_owner: Optional[str] = None
     deadline: Optional[datetime.datetime] = None
 
 class QualityObjectiveResponse(BaseModel):
@@ -125,10 +132,16 @@ class QualityObjectiveResponse(BaseModel):
     due_date: Optional[datetime.datetime] = None
     priority: Optional[str] = "high"
     status: str
+    measure: Optional[str] = None
+    data_source: Optional[str] = None
+    problem_addressed: Optional[str] = None
+    responsible_owner: Optional[str] = None
+    qms_id: Optional[str] = None
+    legacy_id: Optional[str] = None
+    version: Optional[int] = 1
     # Compatibility
     measurable_target: Optional[str] = None
     metric_key: Optional[str] = None
-    responsible_owner: Optional[str] = None
     deadline: Optional[datetime.datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
@@ -165,17 +178,62 @@ class QAPlanCreate(BaseModel):
     quality_standards: str
     review_cadence: str
     release_criteria_summary: str
+    status: Optional[str] = "approved"
+    approved_by_id: Optional[int] = None
+    approved_by_name: Optional[str] = None
+    approved_at: Optional[datetime.datetime] = None
+    objectives_summary: Optional[str] = None
+    selected_factors: Optional[str] = None
+    planned_reviews_tests: Optional[str] = None
+    metrics_and_targets: Optional[str] = None
+    release_gate_criteria: Optional[str] = None
+    owners: Optional[str] = None
+    revision_notes: Optional[str] = None
+    previous_version_id: Optional[int] = None
+
+class QAPlanUpdate(BaseModel):
+    title: Optional[str] = None
+    scope: Optional[str] = None
+    quality_standards: Optional[str] = None
+    review_cadence: Optional[str] = None
+    release_criteria_summary: Optional[str] = None
+    status: Optional[str] = None
+    approved_by_id: Optional[int] = None
+    approved_by_name: Optional[str] = None
+    approved_at: Optional[datetime.datetime] = None
+    objectives_summary: Optional[str] = None
+    selected_factors: Optional[str] = None
+    planned_reviews_tests: Optional[str] = None
+    metrics_and_targets: Optional[str] = None
+    release_gate_criteria: Optional[str] = None
+    owners: Optional[str] = None
+    revision_notes: Optional[str] = None
+    create_new_version: Optional[bool] = False
 
 class QAPlanResponse(BaseModel):
     id: int
     project_id: int
+    qms_id: Optional[str] = None
     version: str
     title: str
     scope: str
     quality_standards: str
     review_cadence: str
     release_criteria_summary: str
+    status: str = "approved"
+    approved_by_id: Optional[int] = None
+    approved_by_name: Optional[str] = None
+    approved_at: Optional[datetime.datetime] = None
+    objectives_summary: Optional[str] = None
+    selected_factors: Optional[str] = None
+    planned_reviews_tests: Optional[str] = None
+    metrics_and_targets: Optional[str] = None
+    release_gate_criteria: Optional[str] = None
+    owners: Optional[str] = None
+    revision_notes: Optional[str] = None
+    previous_version_id: Optional[int] = None
     created_at: datetime.datetime
+    updated_at: Optional[datetime.datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -210,6 +268,7 @@ class RequirementCreate(BaseModel):
     is_mandatory: bool = True
 
 class RequirementUpdate(BaseModel):
+    version: Optional[int] = None
     title: Optional[str] = None
     description: Optional[str] = None
     acceptance_criteria: Optional[str] = None
@@ -240,6 +299,8 @@ class RequirementHistoryResponse(BaseModel):
 class RequirementResponse(BaseModel):
     id: int
     req_code: str
+    qms_id: Optional[str] = None
+    legacy_id: Optional[str] = None
     project_id: int
     title: str
     description: str
@@ -256,6 +317,8 @@ class RequirementResponse(BaseModel):
     review_status: Optional[str] = "unreviewed"
     status: str
     review_comments: Optional[str]
+    clarity_score: Optional[int] = None
+    lint_findings: Optional[str] = None
     created_at: datetime.datetime
     updated_at: datetime.datetime
     versions: List[RequirementHistoryResponse] = []
@@ -287,25 +350,105 @@ class ChecklistItemResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+# ----------------- Review Finding Schemas (Phase 4) -----------------
+class ReviewFindingCreate(BaseModel):
+    location: str
+    description: str
+    severity: str  # Major, Minor, Observation
+    category: str  # omission, ambiguity, conflict, not testable, not traceable, standard violation
+    owner: Optional[str] = None
+    status: Optional[str] = "Open"
+
+class ReviewFindingUpdate(BaseModel):
+    location: Optional[str] = None
+    description: Optional[str] = None
+    severity: Optional[str] = None
+    category: Optional[str] = None
+    owner: Optional[str] = None
+    status: Optional[str] = None  # Open, Fixed, Verified, Closed, Rejected
+    version: Optional[int] = None
+
+class ReviewFindingVerify(BaseModel):
+    status: str  # Verified, Closed, Rejected
+    verification_notes: Optional[str] = None
+
+class ReviewFindingResponse(BaseModel):
+    id: int
+    qms_id: Optional[str] = None
+    review_id: int
+    finding_code: Optional[str] = None
+    location: str
+    description: str
+    severity: str
+    category: str
+    owner: Optional[str] = None
+    status: str
+    created_by_id: Optional[int] = None
+    created_by_name: Optional[str] = None
+    verified_by_id: Optional[int] = None
+    verified_by_name: Optional[str] = None
+    verified_at: Optional[datetime.datetime] = None
+    verification_notes: Optional[str] = None
+    closed_at: Optional[datetime.datetime] = None
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    version: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+class ReviewProcedureMetricsResponse(BaseModel):
+    total_reviews: int
+    findings_per_artifact: Dict[str, float]
+    review_effectiveness: float
+    completion_percent: float
+    average_days_to_close_findings: float
+    open_major_findings_count: int
+    total_findings_count: int
+    findings_by_severity: Dict[str, int]
+    findings_by_category: Dict[str, int]
+
 class ReviewCreate(BaseModel):
     project_id: int
-    review_type: str # design, code, requirement
+    review_type: str # design, code, requirement, estimation, milestone
     title: str
     target_ref: str
     requirement_id: Optional[int] = None
     task_id: Optional[int] = None
+    artifact_type: Optional[str] = None
+    artifact_id: Optional[str] = None
+    artifact_version: Optional[str] = None
+    moderator_name: Optional[str] = None
+    author_name: Optional[str] = None
+    author_id: Optional[int] = None
+    reviewers_list: Optional[str] = None
+    planned_date: Optional[datetime.datetime] = None
+    entry_criteria_checked: Optional[bool] = False
+    entry_criteria_notes: Optional[str] = None
+    exit_criteria: Optional[str] = None
     checklist_items: Optional[List[ChecklistItemCreate]] = None
 
 class ReviewUpdate(BaseModel):
-    status: Optional[str] = None # in_progress, passed, failed, rework_required
+    status: Optional[str] = None # in_progress, passed, failed, rework_required, closed
     outcome: Optional[str] = None
     outcome_notes: Optional[str] = None
     comments: Optional[str] = None
     is_baselined: Optional[bool] = None
+    decision: Optional[str] = None # Accepted, Accepted with actions, Re-review required, Rejected
+    entry_criteria_checked: Optional[bool] = None
+    entry_criteria_notes: Optional[str] = None
+    checklist_results: Optional[str] = None
+    exit_criteria: Optional[str] = None
+    exit_criteria_met: Optional[bool] = None
+    rework_owner: Optional[str] = None
+    rework_due_date: Optional[datetime.datetime] = None
+    is_closed: Optional[bool] = None
 
 class ReviewResponse(BaseModel):
     id: int
     review_code: str
+    qms_id: Optional[str] = None
+    legacy_id: Optional[str] = None
+    version: Optional[int] = 1
     project_id: int
     review_type: str
     title: str
@@ -320,7 +463,29 @@ class ReviewResponse(BaseModel):
     comments: Optional[str] = None
     is_baselined: bool = False
     created_at: datetime.datetime
+    # Phase 4 Review Procedure fields
+    artifact_type: Optional[str] = None
+    artifact_id: Optional[str] = None
+    artifact_version: Optional[str] = None
+    moderator_name: Optional[str] = None
+    author_name: Optional[str] = None
+    author_id: Optional[int] = None
+    reviewers_list: Optional[str] = None
+    planned_date: Optional[datetime.datetime] = None
+    actual_date: Optional[datetime.datetime] = None
+    entry_criteria_checked: bool = False
+    entry_criteria_notes: Optional[str] = None
+    checklist_results: Optional[str] = None
+    decision: Optional[str] = None
+    exit_criteria: Optional[str] = None
+    exit_criteria_met: bool = False
+    rework_owner: Optional[str] = None
+    rework_due_date: Optional[datetime.datetime] = None
+    parent_review_id: Optional[int] = None
+    is_closed: bool = False
     checklist_items: List[ChecklistItemResponse] = []
+    findings: List[ReviewFindingResponse] = []
+    independence_assessment: Optional[Dict[str, Any]] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -351,6 +516,9 @@ class TaskUpdate(BaseModel):
 class TaskResponse(BaseModel):
     id: int
     task_code: str
+    qms_id: Optional[str] = None
+    legacy_id: Optional[str] = None
+    version: Optional[int] = 1
     project_id: int
     requirement_id: Optional[int]
     title: str
@@ -412,6 +580,10 @@ class TestCaseCreate(BaseModel):
     requirement_id: Optional[int] = None
     scenario_title: str
     scenario_category: str = "e-commerce"
+    test_type: Optional[str] = "functional"  # unit, integration, payment_sandbox, regression, staging_checkout_run, uat
+    affected_module: Optional[str] = "payment"  # cart, order, payment, catalog, auth
+    p95_latency_ms: Optional[int] = None
+    success_rate_pct: Optional[int] = None
     preconditions: Optional[str] = None
     test_steps: str
     expected_result: str
@@ -426,10 +598,17 @@ class TestCaseExecute(BaseModel):
 class TestCaseResponse(BaseModel):
     id: int
     tc_code: str
+    qms_id: Optional[str] = None
+    legacy_id: Optional[str] = None
+    version: Optional[int] = 1
     project_id: int
     requirement_id: Optional[int]
     scenario_title: str
     scenario_category: str
+    test_type: Optional[str] = "functional"
+    affected_module: Optional[str] = "payment"
+    p95_latency_ms: Optional[int] = None
+    success_rate_pct: Optional[int] = None
     preconditions: Optional[str]
     test_steps: str
     expected_result: str
@@ -450,15 +629,19 @@ class PaymentSimulateRequest(BaseModel):
     currency: str = "USD"
     idempotency_key: str
     status: str = "success" # success, failed, duplicate_callback
+    simulation_mode: Optional[str] = "idempotency" # idempotency, timeout, retry, duplicate_submit, webhook_replay
 
 # ----------------- Defect Schemas -----------------
 class DefectCreate(BaseModel):
     project_id: int
     requirement_id: Optional[int] = None
     test_case_id: Optional[int] = None
+    review_missed_id: Optional[int] = None
+    review_id: Optional[int] = None
     title: str
     description: str
     category: str
+    sub_type: Optional[str] = None # Required if category == "transaction"
     severity: str # critical, high, medium, low
     priority: str # critical, high, medium, low
     affected_module: str
@@ -466,12 +649,32 @@ class DefectCreate(BaseModel):
     expected_result: str
     actual_result: str
     assigned_to_id: Optional[int] = None
+    phase_injected: Optional[str] = "Code" # Requirements, Design, Code, Test, UAT, Production
+    phase_detected: Optional[str] = "Test" # Requirements, Design, Code, Test, UAT, Production
     is_production_leakage: int = 0
 
+    @model_validator(mode="after")
+    def validate_transaction_subtype(self):
+        # Normalize legacy payment_transaction to transaction
+        if self.category == "payment_transaction":
+            self.category = "transaction"
+        if self.category == "transaction":
+            if not self.sub_type or not self.sub_type.strip():
+                raise ValueError("Transaction defects require a valid sub-type code (e.g. TXN-DUP, TXN-FAIL, TXN-AMT, TXN-STATE, TXN-INV).")
+            from app.core.defect_taxonomy import TRANSACTION_SUBTYPES
+            valid_codes = set(TRANSACTION_SUBTYPES.keys())
+            code_upper = self.sub_type.strip().upper()
+            if code_upper not in valid_codes:
+                raise ValueError(f"Invalid transaction sub-type '{self.sub_type}'. Must be one of: {', '.join(sorted(valid_codes))}")
+            self.sub_type = code_upper
+        return self
+
 class DefectUpdate(BaseModel):
+    version: Optional[int] = None
     title: Optional[str] = None
     description: Optional[str] = None
     category: Optional[str] = None
+    sub_type: Optional[str] = None
     severity: Optional[str] = None
     priority: Optional[str] = None
     affected_module: Optional[str] = None
@@ -479,13 +682,16 @@ class DefectUpdate(BaseModel):
     expected_result: Optional[str] = None
     actual_result: Optional[str] = None
     assigned_to_id: Optional[int] = None
+    phase_injected: Optional[str] = None
+    phase_detected: Optional[str] = None
     root_cause: Optional[str] = None
     corrective_action: Optional[str] = None
     preventive_action: Optional[str] = None
     resolution_notes: Optional[str] = None
 
 class DefectStatusUpdate(BaseModel):
-    new_status: str # open, assigned, in_progress, fixed, retest, closed
+    version: Optional[int] = None
+    new_status: str # open, assigned, in_progress, fixed, retest, verified, closed
     comments: Optional[str] = None
     retest_result: Optional[str] = None # passed, failed, pending
     root_cause: Optional[str] = None
@@ -507,12 +713,17 @@ class DefectHistoryResponse(BaseModel):
 class DefectResponse(BaseModel):
     id: int
     defect_code: str
+    qms_id: Optional[str] = None
+    legacy_id: Optional[str] = None
+    version: Optional[int] = 1
     project_id: int
     requirement_id: Optional[int]
     test_case_id: Optional[int]
+    review_missed_id: Optional[int] = None
     title: str
     description: str
     category: str
+    sub_type: Optional[str] = None
     severity: str
     priority: str
     affected_module: str
@@ -520,6 +731,8 @@ class DefectResponse(BaseModel):
     expected_result: str
     actual_result: str
     assigned_to_id: Optional[int]
+    phase_injected: Optional[str] = "Code"
+    phase_detected: Optional[str] = "Test"
     root_cause: Optional[str]
     corrective_action: Optional[str]
     preventive_action: Optional[str]
@@ -576,22 +789,39 @@ class ReleaseApproveRequest(BaseModel):
 class CAPACreate(BaseModel):
     project_id: int
     defect_id: Optional[int] = None
+    non_conformance_id: Optional[int] = None
     title: str
-    root_cause_analysis: str
-    immediate_correction: str
-    corrective_action: str
-    preventive_action: str
-    owner_id: int
-    due_date: datetime.datetime
+    description: Optional[str] = None
+    root_cause_analysis: Optional[str] = None
+    root_cause: Optional[str] = None
+    rca_method: Optional[str] = "five_whys"
+    rca_details: Optional[Any] = None
+    immediate_correction: Optional[str] = "Immediate containment applied"
+    corrective_action: Optional[str] = "Corrective remediation deployed"
+    preventive_action: Optional[str] = "Preventive safeguards implemented"
+    checklist_action: Optional[str] = None
+    owner_id: Optional[int] = 1
+    due_date: Optional[datetime.datetime] = None
+    source_type: Optional[str] = None
+    source: Optional[str] = None
 
 class CAPAUpdate(BaseModel):
+    version: Optional[int] = None
     title: Optional[str] = None
     root_cause_analysis: Optional[str] = None
+    rca_method: Optional[str] = None
+    rca_details: Optional[Any] = None
     immediate_correction: Optional[str] = None
     corrective_action: Optional[str] = None
     preventive_action: Optional[str] = None
+    checklist_action: Optional[str] = None
     owner_id: Optional[int] = None
     due_date: Optional[datetime.datetime] = None
+    status: Optional[str] = None
+    effectiveness_criteria: Optional[str] = None
+    verification_evidence: Optional[str] = None
+    effectiveness_review: Optional[str] = None
+    is_effective: Optional[bool] = None
     status: Optional[str] = None # open, in_progress, pending_verification, closed
     verification_evidence: Optional[str] = None
     effectiveness_review: Optional[str] = None
@@ -600,13 +830,20 @@ class CAPAUpdate(BaseModel):
 class CAPAResponse(BaseModel):
     id: int
     capa_code: str
+    qms_id: Optional[str] = None
+    legacy_id: Optional[str] = None
+    version: Optional[int] = 1
     project_id: int
-    defect_id: Optional[int]
+    defect_id: Optional[int] = None
+    non_conformance_id: Optional[int] = None
     title: str
     root_cause_analysis: str
+    rca_method: Optional[str] = "five_whys"
+    rca_details: Optional[str] = None
     immediate_correction: str
     corrective_action: str
     preventive_action: str
+    checklist_action: Optional[str] = None
     owner_id: int
     due_date: datetime.datetime
     status: str
@@ -616,6 +853,65 @@ class CAPAResponse(BaseModel):
     created_at: datetime.datetime
     closed_at: Optional[datetime.datetime]
     is_overdue: bool = False
+
+# ----------------- Non-Conformance Schemas -----------------
+class NonConformanceCreate(BaseModel):
+    project_id: int
+    title: str
+    description: str
+    deviation_type: str # review_skipped, checklist_incomplete, baseline_bypassed, gate_overridden, process_deviation
+    severity: str = "high" # critical, high, medium, low
+    identified_by_id: Optional[int] = None
+    assigned_to_id: Optional[int] = None
+    root_cause: Optional[str] = None
+    correction: Optional[str] = None
+    corrective_action: Optional[str] = None
+    preventive_action: Optional[str] = None
+
+class NonConformanceUpdate(BaseModel):
+    version: Optional[int] = None
+    title: Optional[str] = None
+    description: Optional[str] = None
+    deviation_type: Optional[str] = None
+    severity: Optional[str] = None
+    assigned_to_id: Optional[int] = None
+    root_cause: Optional[str] = None
+    correction: Optional[str] = None
+    corrective_action: Optional[str] = None
+    preventive_action: Optional[str] = None
+
+class NonConformanceStatusUpdate(BaseModel):
+    version: Optional[int] = None
+    new_status: str # open, in_progress, fixed, verified, closed
+    comments: Optional[str] = None
+    verification_notes: Optional[str] = None
+    remediation_action: Optional[str] = None
+    assigned_to_id: Optional[int] = None
+
+class NonConformanceResponse(BaseModel):
+    id: int
+    nc_code: str
+    qms_id: Optional[str] = None
+    legacy_id: Optional[str] = None
+    version: int = 1
+    project_id: int
+    title: str
+    description: str
+    deviation_type: str
+    severity: str
+    status: str
+    identified_by_id: Optional[int] = None
+    assigned_to_id: Optional[int] = None
+    verified_by_id: Optional[int] = None
+    root_cause: Optional[str] = None
+    correction: Optional[str] = None
+    corrective_action: Optional[str] = None
+    preventive_action: Optional[str] = None
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    closed_at: Optional[datetime.datetime] = None
+
+    model_config = ConfigDict(from_attributes=True)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -638,12 +934,15 @@ class QualityMetricsDetails(BaseModel):
     test_pass_rate: float
     defect_density: float # defects / requirements
     defect_leakage: float # production defects / total defects * 100
+    defect_removal_efficiency: float = 100.0 # DRE = (Defects pre-UAT / Total) * 100
+    severity_weighted_points: float = 0.0 # Critical=10, High=5, Medium=2, Low=1
     mean_time_to_resolve_hours: float
     capa_closure_rate: float
     open_critical_high_defects: int
     release_gate_pass_rate: float
     severity_breakdown: dict
     category_breakdown: dict
+    subtype_breakdown: dict = {}
     test_status_breakdown: dict
 
 # ----------------- Software Quality Metrics (DevP, CRe, DocRe) -----------------
@@ -681,12 +980,21 @@ class SoftwareQualityMetricResponse(BaseModel):
 # ----------------- Audit Log Schemas -----------------
 class AuditLogResponse(BaseModel):
     id: int
-    user_id: Optional[int]
+    qms_id: Optional[str] = None
+    user_id: Optional[int] = None
     username: str
+    actor: Optional[str] = None
+    role: Optional[str] = None
     action: str
     entity_type: str
+    entity: Optional[str] = None
     entity_id: str
-    change_details: Optional[str]
+    change_details: Optional[str] = None
+    before_after_summary: Optional[str] = None
+    legacy_id: Optional[str] = None
+    prev_hash: Optional[str] = None
+    entry_hash: Optional[str] = None
     timestamp: datetime.datetime
+    time: Optional[datetime.datetime] = None
 
     model_config = ConfigDict(from_attributes=True)

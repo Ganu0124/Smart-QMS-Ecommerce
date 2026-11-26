@@ -84,6 +84,12 @@ def create_quality_objective(
     if not payload.get("owner_id"):
         payload["owner_id"] = current_user.id
     
+    from app.core.id_generation import generate_qms_id, normalize_project_code
+    from app.models.project import Project
+    proj = db.query(Project).filter(Project.id == data.project_id).first()
+    proj_code = normalize_project_code(proj.project_code if proj else "ECOM")
+    payload["qms_id"] = generate_qms_id(db, proj_code, "OBJ")
+    
     obj = QualityObjective(**payload)
     db.add(obj)
     db.commit()

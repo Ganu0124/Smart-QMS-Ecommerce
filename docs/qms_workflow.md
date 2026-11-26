@@ -11,14 +11,14 @@ $$\text{PLAN} \longrightarrow \text{DEFINE} \longrightarrow \text{EXECUTE} \long
 ## 2. Detailed Phase Walkthrough
 
 ### Phase 1: PLAN (Quality Planning & Risk Mitigation)
-- Establish measurable quality objectives mapped to ISO/IEC 25010 characteristics:
+- Establish measurable quality objectives using concepts from ISO/IEC 25010 (Not formally assessed against this standard):
   - Reliability (Payment Integrity)
   - Security (Cardholder Data Protection)
   - Correctness (Pricing & Inventory Logic)
   - Maintainability (Code Modularity)
   - Performance Efficiency (Response Latency Under Load)
   - Testability (Test Coverage & Traceability)
-- Log proactive risks with Probability $\times$ Impact matrices (e.g., webhook retry race condition $\to$ Redis distributed lock mitigation).
+- Log proactive risks with Probability $\times$ Impact matrices (domain context: e.g. webhook retry race conditions, inventory concurrency; simulated locally).
 
 ### Phase 2: DEFINE (Requirements & Acceptance Criteria)
 - Formulate immutable functional specifications with measurable acceptance criteria.
@@ -41,13 +41,13 @@ $$\text{PLAN} \longrightarrow \text{DEFINE} \longrightarrow \text{EXECUTE} \long
 
 ### Phase 4: VERIFY (10-Scenario Test Management & Execution)
 - Comprehensive test suite covering e-commerce edge cases:
-  - `TC-01-001`: Payment Gateway Integration (Stripe webhook validation)
+  - `TC-01-001`: Payment Gateway Integration (Webhook payload and signature test scenario)
   - `TC-01-002`: Shopping Cart Subtotal & Coupon Discount Precision
   - `TC-01-003`: Concurrency Inventory Locking on Flash Sale Checkout
   - `TC-01-004`: Idempotency Key Processing on Duplicate Webhooks
   - `TC-01-005`: Order State Machine Transitions
   - `TC-01-006`: PCI-DSS Zero Plaintext Cardholder Storage
-  - `TC-01-007`: Redis Distributed Mutex Deadlock Recovery
+  - `TC-01-007`: Concurrency Mutex Deadlock Recovery (Simulated in test harness)
   - `TC-01-008`: API Response Latency under 1,000 Concurrent Requests
   - `TC-01-009`: Tax Recalculation across Multiple Jurisdictions
   - `TC-01-010`: Refund & Chargeback Ledger Reversal
@@ -62,7 +62,7 @@ $$\text{PLAN} \longrightarrow \text{DEFINE} \longrightarrow \text{EXECUTE} \long
 
 ### Phase 6: REPORT (Compliance & Audit Trail)
 - 1-Click PDF & CSV executive summaries.
-- 21 CFR Part 11 compliant audit trail tracking all actions, timestamps, and usernames.
+- Append-only audit trail tracking all actions, timestamps, and usernames (uses concepts from 21 CFR Part 11; not formally assessed).
 
 ### Phase 7: IMPROVE (Closed-Loop CAPA)
 - Corrective and Preventive Action workflow:

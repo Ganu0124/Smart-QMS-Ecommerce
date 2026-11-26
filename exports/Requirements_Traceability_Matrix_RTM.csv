@@ -1,0 +1,27 @@
+Req Code,Title,Category,Priority,Objective Ref,Design Reviews,Code Tasks,Test Cases,Test Status,Defects,Has Design,Has Code,Has Test,Status
+REQ-01-001,Idempotent Payment Processing & Duplicate Prevention,functional,critical,Prevent Duplicate Payment Processing,Checkout & Payment Architecture Specification Review,TASK-01-001,TC-01-001; TC-01-004; TC-01-005; TC-01-009; TC-01-010,pass,DEF-01-001; DEF-01-004; DEF-01-005; DEF-01-008,Yes,Yes,Yes,Complete
+REQ-01-002,Atomic Shopping Cart Pricing & Discount Calculation,functional,high,Ensure Product Prices Match Approved Requirements,,TASK-01-002,TC-01-002; TC-01-006; TC-01-008,pass,DEF-01-002; DEF-01-007,No,Yes,Yes,Gap
+REQ-01-003,Customer Authentication & Session Protection,functional,high,Protect Customer and Transaction Data,,,TC-01-007; TC-01-012,pass,DEF-01-003; DEF-01-006,No,No,Yes,Gap
+REQ-01-004,Real-Time Inventory Reservation & Stock Concurrency,functional,high,Maintain Accurate Order and Inventory Records,,TASK-01-003,TC-01-003; TC-01-011,pass,,No,Yes,Yes,Gap
+REQ-01-005,Customer Returns & Refund Workflow,functional,medium,,Customer Returns & Reverse Logistics Architecture Review [Demonstration Data],,,untested,,Yes,No,No,Gap
+REQ-01-006,Store Raw Passwords in Session Cache for Rapid Checkout [Demonstration Data],functional,critical,Protect Customer and Transaction Data,,,,untested,,No,No,No,Gap
+REQ-ECOM-001,Idempotent Payment Webhook Ingestion Guard,functional,must,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-002,Payment Gateway Timeout & Auto-Recovery Protocol,functional,must,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-003,Automated Instant Customer Refund Processing,functional,must,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-004,Sitewide Percentage Coupon Recalculation Engine,functional,should,Automated Test Suite Pass Rate,,,,untested,,No,No,No,Gap
+REQ-ECOM-005,Manufacturer Fixed-Amount Coupon Deductions,functional,should,Automated Test Suite Pass Rate,,,,untested,,No,No,No,Gap
+REQ-ECOM-006,High-Concurrency Checkout Response Time Target (p95 < 3s),functional,must,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-007,PCI-DSS Zero-Cardholder Data Storage Standard,functional,must,Complete Mandatory Code Reviews Before Release,,,,untested,,No,No,No,Gap
+REQ-ECOM-008,Real-Time Stock Reservation During Active Checkout,functional,must,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-009,Flash-Sale Concurrent Inventory Mutex Lock,functional,must,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-010,Abandoned Cart Notification & Recovery Dispatch,functional,could,Automated Test Suite Pass Rate,,,,untested,,No,No,No,Gap
+REQ-ECOM-011,Real-Time Delivery Tracking & Status Progression,functional,should,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-012,Automated Courier Partner Routing SLA Selection,functional,should,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-013,Tiered Customer Loyalty Rewards Points Accrual,functional,could,Automated Test Suite Pass Rate,,,,untested,,No,No,No,Gap
+REQ-ECOM-014,Multi-Currency Real-Time Exchange Rate Conversion,functional,should,Automated Test Suite Pass Rate,,,,untested,,No,No,No,Gap
+REQ-ECOM-015,Dynamic ZIP and Country Tax Calculation Engine,functional,must,Automated Test Suite Pass Rate,,,,untested,,No,No,No,Gap
+REQ-ECOM-016,Frictionless Guest Checkout with One-Time Security Token,functional,should,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-017,Automated PDF Invoice Generation & Secure Dispatch,functional,should,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-018,Order Cancellation Window Before Warehouse Dispatch,functional,should,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-019,Return Merchandise Authorization (RMA) Self-Service Workflow,functional,could,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap
+REQ-ECOM-020,Automated Warehouse Batch Reconciliation,functional,should,Prevent Duplicate Payment Processing,,,,untested,,No,No,No,Gap

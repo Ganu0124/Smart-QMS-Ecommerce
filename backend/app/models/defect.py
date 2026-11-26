@@ -11,18 +11,27 @@ class Defect(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     defect_identifier = Column(String(50), unique=True, index=True, nullable=False)
+    qms_id = Column(String(100), unique=True, index=True, nullable=True)
+    legacy_id = Column(String(100), index=True, nullable=True)
+    version = Column(Integer, default=1, nullable=False)
     project_id = Column(Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     requirement_id = Column(Integer, ForeignKey("requirements.id", ondelete="SET NULL"), nullable=True, index=True)
     test_case_id = Column(Integer, ForeignKey("test_cases.id", ondelete="SET NULL"), nullable=True, index=True)
+    review_missed_id = Column(Integer, ForeignKey("reviews.id", ondelete="SET NULL"), nullable=True, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
     category = Column(String(50), nullable=False)
-    # categories: functional, payment_transaction, security, performance, data_integrity, usability, requirements, design, testing, documentation
+    # categories: transaction, functional, security, performance, data_integrity, usability, requirements, design, testing, documentation
+    sub_type = Column(String(50), nullable=True, index=True) # TXN-DUP, TXN-FAIL, TXN-AMT, TXN-STATE, TXN-INV, DAT-PROD, DLV
     severity = Column(String(20), nullable=False) # critical, high, medium, low
     priority = Column(String(20), nullable=False) # critical, high, medium, low
     affected_module = Column(String(100), nullable=False) # e.g. Payment Gateway, Checkout, Cart, Catalog, Auth
     assigned_developer_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     
+    # Lifecycle phases
+    phase_injected = Column(String(50), default="Code", nullable=True) # Requirements, Design, Code, Test, UAT, Production
+    phase_detected = Column(String(50), default="Test", nullable=True) # Requirements, Design, Code, Test, UAT, Production
+
     root_cause = Column(Text, nullable=True)
     resolution_notes = Column(Text, nullable=True)
     lifecycle_status = Column(String(30), default="open", nullable=False) # open, assigned, in_progress, fixed, retest, closed
@@ -44,6 +53,7 @@ class Defect(Base):
     defect_code = synonym("defect_identifier")
     status = synonym("lifecycle_status")
     assigned_to_id = synonym("assigned_developer_id")
+    review_id = synonym("review_missed_id")
 
 
     def __init__(self, **kwargs):
@@ -53,12 +63,19 @@ class Defect(Base):
             kwargs["lifecycle_status"] = kwargs.pop("status")
         if "assigned_to_id" in kwargs and "assigned_developer_id" not in kwargs:
             kwargs["assigned_developer_id"] = kwargs.pop("assigned_to_id")
+        if "review_id" in kwargs and "review_missed_id" not in kwargs:
+            kwargs["review_missed_id"] = kwargs.pop("review_id")
+        if kwargs.get("category") == "payment_transaction":
+            kwargs["category"] = "transaction"
+            if not kwargs.get("sub_type"):
+                kwargs["sub_type"] = "TXN-DUP"
         super().__init__(**kwargs)
 
     # Relationships
     project = relationship("Project", back_populates="defects")
     requirement = relationship("Requirement", back_populates="defects")
     test_case = relationship("TestCase", back_populates="defects")
+    review_missed = relationship("Review", foreign_keys=[review_missed_id])
     assigned_to = relationship("User", foreign_keys=[assigned_developer_id], back_populates="defects_assigned")
     history = relationship("DefectHistory", back_populates="defect", cascade="all, delete-orphan")
     capas = relationship("CAPA", back_populates="defect")

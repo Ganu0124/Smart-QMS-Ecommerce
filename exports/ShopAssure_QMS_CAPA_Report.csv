@@ -1,0 +1,12 @@
+ID,QMS_ID,CAPA_Code,Title,Type,Status,Root_Cause,Corrective_Action,Preventive_Action,Effectiveness_Criteria,Created_At
+1,AMS-ECOM-CAPA-0168,CAPA-2026-01-001,Elimination of Double Payment Webhook Race Conditions,preventive,in_progress,Absence of distributed locking mechanism on asynchronous payment webhooks allowed concurrent threads to pass existence checks simultaneously.,"1. Deploy distributed mutex lock on transaction ID.
+2. Enforce unique index at database storage engine level.","1. Establish automated concurrency regression test suite in CI.
+2. Add idempotency checklist item to mandatory Architecture Design Review.",Pending retesting and release evaluation.,2026-11-26T03:44:00.924407
+
+# --- CRYPTOGRAPHIC GOVERNANCE VERIFICATION ---
+# Exported At: 2026-11-26T03:46:10.278155+00:00
+# Evidence Ledger Head Hash: fb2f3d12e50f5e77a0037c8b5a55166a74cee8bfad31b36f02e29c2b80b3baaa
+# Module: capa
+# Record Count: 1
+# Verification Authority: ShopAssure QMS Integrity Engine
+# Framework Alignment: Uses concepts from ISO 9001, ISO/IEC/IEEE 12207, IEEE 730, IEEE 829, CMMI-DEV v2.0 (not formally assessed)

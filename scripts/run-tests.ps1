@@ -9,17 +9,17 @@ Write-Host "==========================================================" -Foregro
 $root = Split-Path -Parent $PSScriptRoot
 $backendDir = Join-Path $root "backend"
 $frontendDir = Join-Path $root "frontend"
-$pytestExe = Join-Path $root "venv\Scripts\pytest.exe"
+$pythonExe = Join-Path $root "venv\Scripts\python.exe"
 
 # 1. Run Backend Pytest Suite
-Write-Host "`n[1/2] Running 44 Backend Automated Tests..." -ForegroundColor Yellow
+Write-Host "`n[1/2] Running Backend Automated Tests..." -ForegroundColor Yellow
 Set-Location $backendDir
-& $pytestExe -v --disable-warnings tests/
+& $pythonExe -m pytest -v --disable-warnings tests/
 if ($LASTEXITCODE -ne 0) {
     Write-Host "`n[FAIL] Backend tests failed!" -ForegroundColor Red
     exit $LASTEXITCODE
 }
-Write-Host "[PASS] All 44 Backend Tests Passed!" -ForegroundColor Green
+Write-Host "[PASS] All Backend Tests Passed!" -ForegroundColor Green
 
 # 2. Run Frontend Build
 Write-Host "`n[2/2] Running Frontend TypeScript Check & Build..." -ForegroundColor Yellow

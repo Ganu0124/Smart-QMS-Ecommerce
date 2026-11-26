@@ -11,6 +11,8 @@ class Release(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     release_identifier = Column(String(50), unique=True, index=True, nullable=False) # e.g. REL-2026.01-RC1
+    qms_id = Column(String(100), unique=True, index=True, nullable=True)
+    legacy_id = Column(String(100), index=True, nullable=True)
     project_id = Column(Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     version = Column(String(100), nullable=False)
     status = Column(String(30), default="BLOCKED", nullable=False) # BLOCKED, READY_FOR_APPROVAL, APPROVED

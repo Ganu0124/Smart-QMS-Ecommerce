@@ -20,8 +20,10 @@ class Settings:
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", str(60 * 24)))  # 24 hours
     WORKSPACE_MODE: str = os.getenv("WORKSPACE_MODE", "standard")  # "standard" (with baseline data) or "clean"
     
-    # SQLite Database Configuration
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./smart_qms.db")
+    # SQLite Database Configuration (default resolved to backend/smart_qms.db)
+    _backend_dir = Path(__file__).resolve().parent.parent.parent
+    _default_db_path = (_backend_dir / "smart_qms.db").as_posix()
+    DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{_default_db_path}")
     UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "./uploads")
     
     # CORS Origins (merges environment-configured origins with defaults)

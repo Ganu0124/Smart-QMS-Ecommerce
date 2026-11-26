@@ -12,6 +12,9 @@ class TestCase(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     tc_code = Column(String(50), unique=True, index=True, nullable=False)
+    qms_id = Column(String(100), unique=True, index=True, nullable=True)
+    legacy_id = Column(String(100), index=True, nullable=True)
+    version = Column(Integer, default=1, nullable=False)
     project_id = Column(Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     requirement_id = Column(Integer, ForeignKey("requirements.id", ondelete="SET NULL"), nullable=True, index=True)
     title = Column(String(255), nullable=False)
@@ -25,6 +28,10 @@ class TestCase(Base):
 
     # Compatibility attributes
     scenario_category = Column(String(50), default="e-commerce", nullable=False)
+    test_type = Column(String(50), default="functional", nullable=False) # unit, integration, payment_sandbox, regression, staging_checkout_run, uat
+    affected_module = Column(String(100), default="payment", nullable=False) # cart, order, payment, catalog, auth
+    p95_latency_ms = Column(Integer, nullable=True) # staging checkout latency in ms
+    success_rate_pct = Column(Integer, nullable=True) # staging checkout success rate
     is_mandatory = Column(Boolean, default=True, nullable=False)
     status = Column(String(20), default="not_run", nullable=False) # pass, fail, blocked, not_run
     actual_result = Column(Text, nullable=True)
@@ -49,6 +56,14 @@ class TestCase(Base):
     @test_steps.setter
     def test_steps(self, val: str):
         self.steps = val
+
+    @property
+    def test_code(self) -> str:
+        return self.tc_code
+
+    @test_code.setter
+    def test_code(self, val: str):
+        self.tc_code = val
 
     def __init__(self, **kwargs):
         if "scenario_title" in kwargs and "title" not in kwargs:

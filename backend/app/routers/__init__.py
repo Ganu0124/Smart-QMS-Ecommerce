@@ -16,7 +16,13 @@ from app.routers import (
     metrics,
     reports,
     audit,
-    traceability
+    traceability,
+    rdm,
+    search,
+    ledger,
+    inbox,
+    non_conformances,
+    documents,
 )
 
 __all__ = [
@@ -35,5 +41,11 @@ __all__ = [
     "metrics",
     "reports",
     "audit",
-    "traceability"
+    "traceability",
+    "rdm",
+    "search",
+    "ledger",
+    "inbox",
+    "non_conformances",
+    "documents",
 ]

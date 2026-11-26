@@ -11,6 +11,9 @@ class DevTask(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     task_code = Column(String(50), unique=True, index=True, nullable=False)
+    qms_id = Column(String(100), unique=True, index=True, nullable=True)
+    legacy_id = Column(String(100), index=True, nullable=True)
+    version = Column(Integer, default=1, nullable=False)
     project_id = Column(Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     requirement_id = Column(Integer, ForeignKey("requirements.id", ondelete="SET NULL"), nullable=True, index=True)
     title = Column(String(255), nullable=False)

@@ -80,9 +80,9 @@ erDiagram
 - `id` (INTEGER, PK): Primary key.
 - `release_code` (VARCHAR, UNIQUE): e.g., `REL-1.0.0-RC1`.
 - `status` (VARCHAR): `blocked`, `approved`, `deployed`, `aborted`.
-- `gate_rules_snapshot` (JSON): Detailed pass/fail evaluation of 8 gate checks.
+- `gate_rules_snapshot` (JSON): Detailed pass/fail evaluation of 10 gate checks (8 core + 2 RDM governance checks).
 
-### `audit_logs` (21 CFR Part 11 Compliant)
+### `audit_logs` (Uses concepts from 21 CFR Part 11; not formally assessed)
 - `id` (INTEGER, PK): Primary key.
 - `timestamp` (DATETIME): UTC timestamp.
 - `username` (VARCHAR): Responsible user.

@@ -285,7 +285,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onBackToWebsite }) => {
 
         {/* Security & Standard Note */}
         <div className="text-center mt-5 text-[11px] text-slate-500 dark:text-slate-400">
-          <p>Protected by token-based authentication & ISO/IEC 25010 Quality Standards.</p>
+          <p>Protected by token-based authentication (Uses concepts from ISO/IEC 25010; not formally assessed).</p>
         </div>
       </div>
     </div>

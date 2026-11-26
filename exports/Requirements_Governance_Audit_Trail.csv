@@ -1,0 +1,23 @@
+Audit ID,Timestamp UTC,User,Action,Entity Type,Entity ID,Details
+22,2026-11-15 15:04:46.201284,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,release-gates.pdf,Exported release-gates report in pdf format
+21,2026-11-15 15:04:46.167751,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,release-gates.csv,Exported release-gates report in csv format
+20,2026-11-15 15:04:46.104837,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,test-executions.pdf,Exported test-executions report in pdf format
+19,2026-11-15 15:04:46.072625,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,test-executions.csv,Exported test-executions report in csv format
+18,2026-11-15 15:04:45.993107,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,defects.pdf,Exported defects report in pdf format
+17,2026-11-15 15:04:45.980110,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,defects.csv,Exported defects report in csv format
+16,2026-11-15 15:04:45.882301,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,requirements.pdf,Exported requirements report in pdf format
+15,2026-11-15 15:04:45.865659,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,requirements.csv,Exported requirements report in csv format
+14,2026-11-15 15:04:45.772140,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,quality-summary.pdf,Exported quality-summary report in pdf format
+13,2026-11-15 15:04:45.754562,Sarah Jenkins (QA Director),REPORT_EXPORT,Report,quality-summary.csv,Exported quality-summary report in csv format
+12,2026-11-15 15:04:45.735878,Alex Mercer (System Admin),UPDATE,User,6,Updated user auditor@ecom.io
+11,2026-11-15 15:04:45.710074,Alex Mercer (System Admin),CREATE,User,6,Created user auditor@ecom.io with role reviewer
+10,2026-11-15 15:04:45.555283,Alex Mercer (System Admin),DELETE,Project,B2B-WHOLESALE,Deleted project B2B-WHOLESALE
+9,2026-11-15 15:04:45.489974,Alex Mercer (System Admin),UPDATE,Project,B2B-WHOLESALE,Updated project B2B Wholesale Portal Enterprise
+8,2026-11-15 15:04:45.454201,Alex Mercer (System Admin),CREATE,Project,B2B-WHOLESALE,Created project B2B Wholesale Portal
+7,2026-11-15 15:04:45.424689,Liam Patel (Senior Backend Dev),LOGIN,User,3,User dev.ecom@smartqms.io logged in successfully
+6,2026-11-15 15:04:45.364952,Alex Mercer (System Admin),LOGIN,User,1,User admin@smartqms.io logged in successfully
+5,2026-11-15 15:04:45.235364,Sarah Jenkins (QA Director),METRIC_CALC,QualityMetric,6,Calculated DocRe: 30.0%
+4,2026-11-15 15:04:45.182263,Sarah Jenkins (QA Director),METRIC_CALC,QualityMetric,5,Calculated CRe: 25.0%
+3,2026-11-15 15:04:45.131241,Sarah Jenkins (QA Director),METRIC_CALC,QualityMetric,4,Calculated DevP: 40.0 hours/KLOC
+2,2026-11-15 15:04:45.106155,Sarah Jenkins (QA Director),LOGIN,User,2,User qa.lead@smartqms.io logged in successfully
+1,2026-11-15 15:04:45.010425,Alex Mercer (System Admin),SEED_DATABASE,System,ALL,Populated initial e-commerce quality baseline seed data

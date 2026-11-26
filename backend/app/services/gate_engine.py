@@ -8,11 +8,12 @@ from app.models.test_case import TestCase
 from app.models.defect import Defect
 from app.models.capa import CAPA
 from app.models.user import User
+from app.models.rdm import RDMWorkflow, SRSBaseline, ChangeRequest
 
 def evaluate_release_gate(db: Session, release: Release, evaluator: User) -> Release:
     """
     Core Smart Release Gate Engine:
-    Evaluates 8 automated quality rules against live database records.
+    Evaluates 10 automated quality rules (8 core + 2 RDM governance checks) against live database records.
     Sets release_decision to BLOCKED or READY_FOR_APPROVAL.
     """
     project_id = release.project_id
@@ -212,7 +213,7 @@ def evaluate_release_gate(db: Session, release: Release, evaluator: User) -> Rel
     ))
 
     # -------------------------------------------------------------
-    # Rule 5: GATE-DEFECT - Zero Open Critical or High Defects
+    # Rule 5: GATE-DEFECT - Zero Open Critical or High Defects (Transaction Sub-Types Enforced)
     # -------------------------------------------------------------
     open_critical_high = db.query(Defect).filter(
         Defect.project_id == project_id,
@@ -222,13 +223,32 @@ def evaluate_release_gate(db: Session, release: Release, evaluator: User) -> Rel
     
     if len(open_critical_high) > 0:
         def_status = "FAIL"
-        def_list = ", ".join([f"{d.defect_code}: {d.title} [{d.severity}]" for d in open_critical_high[:3]])
-        def_exp = f"Found {len(open_critical_high)} open Critical/High defect(s): {def_list}."
-        def_rec = open_critical_high[0].defect_code
-        def_action = "Implement fix, perform successful retesting, and close all Critical and High defects."
+        
+        # Identify transaction group blockers by sub-type
+        txn_blockers = [
+            d for d in open_critical_high
+            if d.category in ("transaction", "payment_transaction") or (d.sub_type and d.sub_type.startswith("TXN-"))
+        ]
+        
+        def_items = []
+        for d in open_critical_high[:3]:
+            sub = d.sub_type or ("TXN-DUP" if d.category in ("transaction", "payment_transaction") else d.category)
+            def_items.append(f"{d.defect_code}: {d.title} [{sub}] [{d.severity}]")
+        def_list = ", ".join(def_items)
+        
+        if txn_blockers:
+            blocked_subtypes = sorted(list({d.sub_type or "TXN-DUP" for d in txn_blockers}))
+            subtypes_str = ", ".join(blocked_subtypes)
+            def_exp = f"Release BLOCKED by {len(txn_blockers)} open Critical/High transaction defect(s) in sub-type(s) [{subtypes_str}]: {def_list}."
+            def_rec = f"{txn_blockers[0].defect_code} ({txn_blockers[0].sub_type or 'TXN-DUP'})"
+            def_action = f"Resolve open transaction defect(s) for sub-type(s) [{subtypes_str}], verify with regression tests, and close."
+        else:
+            def_exp = f"Found {len(open_critical_high)} open Critical/High defect(s): {def_list}."
+            def_rec = open_critical_high[0].defect_code
+            def_action = "Implement fix, perform successful retesting, and close all Critical and High defects."
     else:
         def_status = "PASS"
-        def_exp = "Zero unresolved Critical or High severity defects detected."
+        def_exp = "Zero unresolved Critical or High severity defects detected across all categories and transaction sub-types."
         def_rec = "Defect Register Clean"
         def_action = "None. Defect gate criteria fulfilled."
 
@@ -371,10 +391,147 @@ def evaluate_release_gate(db: Session, release: Release, evaluator: User) -> Rel
         required_corrective_action=evi_action
     ))
 
+    # -------------------------------------------------------------
+    # Rule 9: GATE-SRS-BASELINE - Project has an SRS Baseline signed by customer
+    # -------------------------------------------------------------
+    try:
+        from app.models.rdm import RDMWorkflow as _RDMWf, SRSBaseline as _SRSBaseline
+        rdm_wf = db.query(_RDMWf).filter(_RDMWf.project_id == project_id).first()
+        srs_count = 0
+        if rdm_wf:
+            srs_count = db.query(_SRSBaseline).filter(
+                _SRSBaseline.rdm_workflow_id == rdm_wf.id
+            ).count()
+        if srs_count == 0:
+            srs_status = "FAIL"
+            srs_exp = "No customer-signed SRS Baseline exists for this project. Requirements have not been formally signed off."
+            srs_rec = "SRS Baseline"
+            srs_action = "Create and obtain customer sign-off on the SRS Baseline via the RDM module before releasing."
+        else:
+            srs_status = "PASS"
+            srs_exp = f"Project has {srs_count} customer-signed SRS Baseline(s). Requirements formally baselined."
+            srs_rec = f"{srs_count} SRS Baseline(s)"
+            srs_action = "None. SRS Baseline gate criteria fulfilled."
+    except Exception as _rdm_e:
+        srs_status = "FAIL"
+        srs_exp = f"Could not evaluate SRS Baseline gate: {_rdm_e}"
+        srs_rec = "N/A"
+        srs_action = "Ensure the RDM module is initialized and an SRS Baseline exists."
+
+    gate_results.append(ReleaseGateResult(
+        release_id=release.id,
+        check_code="GATE-SRS-BASELINE",
+        check_name="SRS Baseline Customer Sign-Off",
+        is_mandatory=True,
+        status=srs_status,
+        explanation=srs_exp,
+        related_record=srs_rec,
+        required_corrective_action=srs_action,
+    ))
+
+    # -------------------------------------------------------------
+    # Rule 10: GATE-CR-OPEN - No change requests in ccb_review or approved (pending impl)
+    # -------------------------------------------------------------
+    try:
+        from app.models.rdm import RDMWorkflow as _RDMWf2, ChangeRequest as _CR
+        rdm_wf2 = db.query(_RDMWf2).filter(_RDMWf2.project_id == project_id).first()
+        blocking_codes = []
+        if rdm_wf2:
+            all_pending_crs = db.query(_CR).filter(
+                _CR.rdm_workflow_id == rdm_wf2.id,
+                _CR.status.in_(["ccb_review", "approved"]),
+            ).all()
+            # If a CR specifically targets a release, it only blocks that release;
+            # if target_release_id is None, it applies to all releases of the project.
+            blocking_crs = [
+                cr for cr in all_pending_crs
+                if getattr(cr, "target_release_id", None) is None or cr.target_release_id == release.id
+            ]
+            blocking_codes = [cr.cr_code for cr in blocking_crs]
+        if blocking_codes:
+            cr_gate_status = "FAIL"
+            cr_gate_exp = f"{len(blocking_codes)} Change Request(s) pending CCB review or approved-but-not-implemented for this release: {', '.join(blocking_codes[:5])}."
+            cr_gate_rec = blocking_codes[0]
+            cr_gate_action = "Resolve or implement all open Change Requests before releasing to production."
+        else:
+            cr_gate_status = "PASS"
+            cr_gate_exp = "No Change Requests blocked in CCB review or pending implementation. CR pipeline is clear."
+            cr_gate_rec = "CR Pipeline Clear"
+            cr_gate_action = "None. Change Request gate criteria fulfilled."
+    except Exception as _cr_e:
+        cr_gate_status = "FAIL"
+        cr_gate_exp = f"Could not evaluate open CR gate: {_cr_e}"
+        cr_gate_rec = "N/A"
+        cr_gate_action = "Ensure the RDM module is initialized and all CRs are resolved."
+
+    gate_results.append(ReleaseGateResult(
+        release_id=release.id,
+        check_code="GATE-CR-OPEN",
+        check_name="Open Change Requests Clearance",
+        is_mandatory=True,
+        status=cr_gate_status,
+        explanation=cr_gate_exp,
+        related_record=cr_gate_rec,
+        required_corrective_action=cr_gate_action,
+    ))
+
+    # -------------------------------------------------------------
+    # Rule 11: GATE-REVIEW-DEBT - Review Debt & Findings Clearance
+    # -------------------------------------------------------------
+    try:
+        from app.services.review_debt import calculate_release_review_debt
+        debt_data = calculate_release_review_debt(db, release.id)
+        debt_count = debt_data["review_debt_count"]
+        open_majors = debt_data["open_major_findings_count"]
+        overdue_findings = debt_data["overdue_findings_count"]
+        unclosed_revs = debt_data["unclosed_reviews_count"]
+
+        if open_majors > 0:
+            debt_status = "FAIL"
+            major_codes = ", ".join([f["qms_id"] for f in debt_data["overdue_findings"] if f.get("is_major")][:3])
+            debt_exp = (
+                f"Release BLOCKED by Review Debt: {debt_count} total open item(s). "
+                f"Found {open_majors} unresolved Major finding(s) [{major_codes}] and {overdue_findings} overdue item(s)."
+            )
+            debt_rec = major_codes or f"Review Debt: {debt_count}"
+            debt_action = "Resolve and verify all open Major review findings before releasing to production."
+        elif overdue_findings > 0:
+            debt_status = "FAIL"
+            debt_exp = f"Release BLOCKED by Review Debt: {overdue_findings} review finding(s) have breached SLA resolution thresholds."
+            debt_rec = f"{overdue_findings} Overdue Findings"
+            debt_action = "Complete rework and independent verification for all overdue review findings."
+        elif unclosed_revs > 0:
+            debt_status = "FAIL"
+            unclosed_codes = ", ".join([r["review_code"] for r in debt_data["unclosed_reviews"]][:3])
+            debt_exp = f"Release BLOCKED by Review Debt: {unclosed_revs} review(s) remain unclosed ({unclosed_codes})."
+            debt_rec = unclosed_codes
+            debt_action = "Complete and formally close all open review cycles."
+        else:
+            debt_status = "PASS"
+            debt_exp = "Zero open Major review findings, zero unclosed reviews, and zero overdue review debt."
+            debt_rec = "Review Debt Clean"
+            debt_action = "None. Review governance criteria fulfilled."
+    except Exception as _debt_e:
+        debt_status = "FAIL"
+        debt_exp = f"Could not evaluate review debt gate: {_debt_e}"
+        debt_rec = "N/A"
+        debt_action = "Ensure reviews and findings are initialized."
+
+    gate_results.append(ReleaseGateResult(
+        release_id=release.id,
+        check_code="GATE-REVIEW-DEBT",
+        check_name="Review Debt & Findings Clearance",
+        is_mandatory=False,
+        status=debt_status,
+        explanation=debt_exp,
+        related_record=debt_rec,
+        required_corrective_action=debt_action,
+    ))
+
     # Add all gate results to DB
     for res in gate_results:
         db.add(res)
-        
+
     # Evaluate final decision
     any_mandatory_fail = any(r.status == "FAIL" for r in gate_results if r.is_mandatory)
     

@@ -27,7 +27,13 @@ from app.routers import (
     metrics,
     reports,
     audit,
-    traceability
+    traceability,
+    rdm,
+    search,
+    ledger,
+    inbox,
+    non_conformances,
+    documents,
 )
 from app.core.dependencies import require_roles
 from app.database.init_db import init_db
@@ -63,6 +69,58 @@ app.add_middleware(
     expose_headers=["*"],
 )
 
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.requests import Request
+
+@app.exception_handler(HTTPException)
+@app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: HTTPException):
+    msg = exc.detail if isinstance(exc.detail, str) else str(exc.detail)
+    code_map = {
+        400: "BAD_REQUEST",
+        401: "UNAUTHORIZED",
+        403: "FORBIDDEN",
+        404: "NOT_FOUND",
+        409: "CONFLICT",
+        422: "UNPROCESSABLE_ENTITY",
+    }
+    error_code = code_map.get(exc.status_code, str(exc.status_code))
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "detail": exc.detail,
+            "error": {
+                "code": error_code,
+                "status_code": exc.status_code,
+                "message": msg,
+                "details": exc.detail if not isinstance(exc.detail, str) else {},
+            }
+        },
+        headers=getattr(exc, "headers", None)
+    )
+
+@app.exception_handler(RequestValidationError)
+async def custom_validation_exception_handler(request: Request, exc: RequestValidationError):
+    from fastapi.encoders import jsonable_encoder
+    # Use jsonable_encoder with custom exception handler to safely serialize any raw exceptions in ctx
+    errors = jsonable_encoder(exc.errors(), custom_encoder={Exception: str})
+    details = { ".".join(str(loc) for loc in err.get("loc", [])): str(err.get("msg", "")) for err in errors }
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": errors,
+            "error": {
+                "code": "UNPROCESSABLE_ENTITY",
+                "status_code": 422,
+                "message": "Input validation failed. Please review required fields.",
+                "details": details,
+            }
+        }
+    )
+
+
 # Include Routers
 app.include_router(auth.router)
 app.include_router(users.router)
@@ -80,6 +138,12 @@ app.include_router(metrics.router)
 app.include_router(reports.router)
 app.include_router(audit.router)
 app.include_router(traceability.router)
+app.include_router(rdm.router)
+app.include_router(search.router)
+app.include_router(ledger.router)
+app.include_router(inbox.router)
+app.include_router(non_conformances.router)
+app.include_router(documents.router)
 
 
 @app.post("/api/system/reseed")

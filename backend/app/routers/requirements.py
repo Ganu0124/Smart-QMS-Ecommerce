@@ -76,6 +76,7 @@ def get_requirement_versions(req_id: int, db: Session = Depends(get_db), current
     ).order_by(RequirementVersion.version_number.desc()).all()
 
 @router.post("", response_model=RequirementResponse)
+@router.post("/", response_model=RequirementResponse)
 def create_requirement(
     data: RequirementCreate,
     db: Session = Depends(get_db),
@@ -141,6 +142,34 @@ def update_requirement(
     if not req:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Requirement {req_id} not found")
 
+    # Optimistic Concurrency Check: Stale version returns 409 Conflict
+    if data.version is not None and data.version != req.current_version:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Optimistic concurrency conflict: Requirement has been modified by another user (current version: {req.current_version}, provided version: {data.version}). Please refresh."
+        )
+
+    # Procedure Rule: If SRS is baselined, direct modification is rejected. Changes must proceed via approved CR.
+    from app.models.rdm import RDMWorkflow, SRSBaseline, ChangeRequest
+    wf = db.query(RDMWorkflow).filter(RDMWorkflow.project_id == req.project_id).first()
+    if wf:
+        baseline = db.query(SRSBaseline).filter(SRSBaseline.rdm_workflow_id == wf.id).first()
+        if baseline and (req.requirement_code in (baseline.snapshot_json or "")):
+            approved_crs = db.query(ChangeRequest).filter(
+                ChangeRequest.rdm_workflow_id == wf.id,
+                ChangeRequest.status.in_(["approved", "implemented"]),
+                ChangeRequest.impact_srs == True,
+            ).all()
+            req_covered = any(
+                req.requirement_code in [c.strip() for c in (cr.affected_req_codes or "").split(",")]
+                for cr in approved_crs
+            )
+            if not req_covered:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Cannot edit requirement {req.requirement_code}: The SRS is baselined ({baseline.version_label}). Direct modifications are rejected. Requirement changes must proceed through an approved Change Request (CR) through the Change Control Board (CCB)."
+                )
+
     # If requirement was previously approved, modifying it increments the version and resets approval
     was_approved = req.approval_status == "approved"
     was_rejected = req.approval_status == "rejected"
@@ -193,12 +222,36 @@ def submit_requirement_for_review(
     req.review_status = "in_review"
     req.updated_at = utc_now()
 
+    # Pre-check: execute deterministic linter on requirement before review
+    from app.core.requirement_linter import lint_requirement
+    import json
+    req_dict = {
+        "id": req.id,
+        "requirement_code": req.requirement_code,
+        "title": req.title,
+        "statement": getattr(req, "statement", None) or req.description,
+        "description": req.description,
+        "req_type": getattr(req, "req_type", "functional"),
+        "acceptance_criteria": req.acceptance_criteria,
+        "quantified_target": getattr(req, "quantified_target", None),
+        "use_case_actors": getattr(req, "use_case_actors", None),
+        "use_case_alternate_flows": getattr(req, "use_case_alternate_flows", None),
+        "category": req.category,
+        "source_provider_id": getattr(req, "source_provider_id", None),
+        "source_session_id": getattr(req, "source_session_id", None),
+        "source_reference": getattr(req, "source_reference", None),
+    }
+    lint_res = lint_requirement(req_dict)
+    req.clarity_score = lint_res["clarity_score"]
+    req.lint_findings = json.dumps(lint_res["findings"])
+
     # Automatically ensure a requirement review exists with the 10 standard checklist items
     existing_rev = db.query(Review).filter(
         Review.requirement_id == req.id,
         Review.review_type == "requirement"
     ).first()
 
+    target_rev = existing_rev
     if not existing_rev:
         review_code = generate_review_code(db, req.project_id, "requirement")
         rev = Review(
@@ -211,10 +264,14 @@ def submit_requirement_for_review(
             reviewer_id=None,
             status="in_progress",
             is_baselined=False,
+            lint_score=lint_res["clarity_score"],
+            lint_findings=json.dumps(lint_res["findings"]),
+            comments=f"[Pre-Check Linter] Clarity Score: {lint_res['clarity_score']}/100. Findings: {lint_res['findings_count']} issues detected.",
             created_at=utc_now()
         )
         db.add(rev)
         db.flush()
+        target_rev = rev
         
         for cat, name, desc, mand in DEFAULT_REQUIREMENT_CHECKLIST:
             ci = ReviewChecklistItem(
@@ -225,6 +282,11 @@ def submit_requirement_for_review(
                 review_result="pending"
             )
             db.add(ci)
+    else:
+        target_rev.lint_score = lint_res["clarity_score"]
+        target_rev.lint_findings = json.dumps(lint_res["findings"])
+        findings_str = f"[Pre-Check Linter] Clarity Score: {lint_res['clarity_score']}/100. Findings: {lint_res['findings_count']} issues detected."
+        target_rev.comments = f"{findings_str}\n" + (target_rev.comments or "")
 
     db.commit()
     db.refresh(req)

@@ -11,6 +11,8 @@ class Requirement(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     requirement_code = Column(String(50), unique=True, index=True, nullable=False)
+    qms_id = Column(String(100), unique=True, index=True, nullable=True)
+    legacy_id = Column(String(100), index=True, nullable=True)
     project_id = Column(Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     description = Column(Text, nullable=False)
@@ -31,6 +33,25 @@ class Requirement(Base):
     quality_factor = Column(String(50), default="reliability", nullable=False)
     is_mandatory = Column(Boolean, default=True, nullable=False)
     review_comments = Column(Text, nullable=True)
+
+    # SRS Template Record & Elicitation Traceability Fields
+    statement = Column(Text, nullable=True)  # One clear unambiguous statement
+    req_type = Column(String(50), default="functional", nullable=False)  # functional, non-functional, constraint, interface
+    source_provider_id = Column(Integer, ForeignKey("requirement_providers.id", ondelete="SET NULL"), nullable=True)
+    source_session_id = Column(Integer, ForeignKey("elicitation_sessions.id", ondelete="SET NULL"), nullable=True)
+    source_reference = Column(String(255), nullable=True)  # Name/Code of provider or session
+    rationale = Column(Text, nullable=True)
+    use_case_actors = Column(String(255), nullable=True)
+    use_case_preconditions = Column(Text, nullable=True)
+    use_case_main_flow = Column(Text, nullable=True)
+    use_case_alternate_flows = Column(Text, nullable=True)
+    use_case_postconditions = Column(Text, nullable=True)
+    quantified_target = Column(String(255), nullable=True)  # e.g. "p95 latency < 3s under 500 RPS"
+    dependencies = Column(Text, nullable=True)  # JSON list of dependent requirement codes e.g. ["REQ-ECOM-001"]
+    is_baselined = Column(Boolean, default=False, nullable=False)
+    baseline_id = Column(Integer, ForeignKey("srs_baselines.id", ondelete="SET NULL"), nullable=True)
+    clarity_score = Column(Integer, nullable=True)
+    lint_findings = Column(Text, nullable=True)
 
     # Aliases
     @property

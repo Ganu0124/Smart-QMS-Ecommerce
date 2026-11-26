@@ -9,6 +9,7 @@ from app.models.requirement import Requirement
 from app.models.user import User
 from app.schemas.all_schemas import TaskCreate, TaskUpdate, TaskResponse
 from app.core.dependencies import get_current_user, require_roles
+from app.core.id_generation import generate_qms_id
 from app.services.audit import log_audit
 from app.routers.reviews import DEFAULT_CODE_CHECKLIST, generate_review_code
 
@@ -71,9 +72,25 @@ def create_task(
         if not req:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Linked requirement {data.requirement_id} not found")
 
+        # Planning gate: Signed SRS / requirements cannot be used for planning until an estimation exists and is CEO-approved
+        from app.models.rdm import RDMWorkflow, ImpactEstimation
+        wf = db.query(RDMWorkflow).filter(RDMWorkflow.project_id == data.project_id).first()
+        if wf:
+            approved_est = db.query(ImpactEstimation).filter(
+                ImpactEstimation.rdm_workflow_id == wf.id,
+                ImpactEstimation.status == "approved"
+            ).first()
+            if not approved_est:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Planning blocked: The signed SRS cannot be used for planning until an estimation exists and is CEO-approved."
+                )
+
     code = generate_task_code(db, data.project_id)
+    qms_id = generate_qms_id(db, "ECOM", "CODE")
     task = DevTask(
         task_code=code,
+        qms_id=qms_id,
         project_id=data.project_id,
         requirement_id=data.requirement_id,
         title=data.title.strip(),

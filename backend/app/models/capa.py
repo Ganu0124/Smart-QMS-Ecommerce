@@ -11,14 +11,21 @@ class CAPA(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     capa_code = Column(String(50), unique=True, index=True, nullable=False) # e.g. CAPA-2026-001
+    qms_id = Column(String(100), unique=True, index=True, nullable=True)
+    legacy_id = Column(String(100), index=True, nullable=True)
+    version = Column(Integer, default=1, nullable=False)
     project_id = Column(Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     defect_id = Column(Integer, ForeignKey("defects.id", ondelete="SET NULL"), nullable=True, index=True)
+    non_conformance_id = Column(Integer, ForeignKey("non_conformances.id", ondelete="SET NULL"), nullable=True, index=True)
     title = Column(String(255), nullable=False)
     
     root_cause_analysis = Column(Text, nullable=False)
+    rca_method = Column(String(50), default="five_whys", nullable=True) # five_whys, fishbone, is_is_not
+    rca_details = Column(Text, nullable=True)
     immediate_correction = Column(Text, nullable=False)
     corrective_action = Column(Text, nullable=False)
     preventive_action = Column(Text, nullable=False)
+    checklist_action = Column(Text, nullable=True)
     
     owner_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     due_date = Column(DateTime(timezone=True), nullable=False)
@@ -42,6 +49,14 @@ class CAPA(Base):
         self.root_cause_analysis = val
 
     @property
+    def capa_type(self) -> str:
+        return "preventive" if self.preventive_action else "corrective"
+
+    @property
+    def effectiveness_criteria(self) -> str:
+        return self.effectiveness_review or ""
+
+    @property
     def correction(self) -> str:
         return self.immediate_correction
 
@@ -60,6 +75,7 @@ class CAPA(Base):
     # Relationships
     project = relationship("Project", back_populates="capas")
     defect = relationship("Defect", back_populates="capas")
+    non_conformance = relationship("NonConformance", back_populates="capas")
     owner = relationship("User", foreign_keys=[owner_id], back_populates="capas_owned")
 
 # Backwards compatible alias

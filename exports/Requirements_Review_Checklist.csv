@@ -1,0 +1,14 @@
+Item Code,Group,Verification Text,Signed By Name,Signed By Role,Signed Timestamp,Status
+CHK-CONT-01,Content,Unique ID and single unambiguous requirement statement,Priya Sharma,Lead Business Analyst,2026-11-03 15:04:44.905944,Signed
+CHK-CONT-02,Content,Acceptance criteria written and objectively testable,Priya Sharma,Lead Business Analyst,2026-11-03 15:04:44.905944,Signed
+CHK-CONT-03,Content,"Product data rules defined (price, currency, tax, stock, discounts)",Priya Sharma,Lead Business Analyst,2026-11-03 15:04:44.905944,Signed
+CHK-CONT-04,Content,"Payment flows cover failure, timeout, retry, refund and duplicate submit",Priya Sharma,Lead Business Analyst,2026-11-03 15:04:44.905944,Signed
+CHK-CONT-05,Content,Order and delivery lifecycle states defined,Priya Sharma,Lead Business Analyst,2026-11-03 15:04:44.905944,Signed
+CHK-CONS-01,Consistency,No conflict with existing requirements or glossary,Marcus Vance,Principal Technical Architect,2026-11-03 15:04:44.905944,Signed
+CHK-CONS-02,Consistency,Traceable to a business need and to a planned test,Marcus Vance,Principal Technical Architect,2026-11-03 15:04:44.905944,Signed
+CHK-NF-01,Non-functional,Quantified targets (e.g. checkout p95 under 3 s at peak load),Elena Rostova,Senior Test Manager,2026-11-03 15:04:44.905944,Signed
+CHK-NF-02,Non-functional,"Security and compliance enforced (PCI-DSS, privacy)",Elena Rostova,Senior Test Manager,2026-11-03 15:04:44.905944,Signed
+CHK-COMP-01,Completeness,"Completeness criteria satisfied: Complete, Feasible, Realizable, Testable",Sarah Jenkins,Project Manager,2026-11-03 15:04:44.905944,Signed
+CHK-SIGN-01,Sign-off,Testability review completed by Test Manager / QA,Acme VP of Product,Customer,2026-11-03 15:04:44.905944,Signed
+CHK-SIGN-02,Sign-off,Impact on baselined designs reviewed by Technical Architect,Acme VP of Product,Customer,2026-11-03 15:04:44.905944,Signed
+CHK-SIGN-03,Sign-off,Scope and priority confirmed by Customer,Acme VP of Product,Customer,2026-11-03 15:04:44.905944,Signed

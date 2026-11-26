@@ -1,0 +1,5 @@
+Type,Description,Impact,Mitigation,Communicated Date,Customer Acknowledged By
+assumption,Payment gateway provider (Stripe/Adyen) maintains 99.99% webhook delivery SLA with idempotency key echo.,High platform reliability,Establish fallback polling queue,2026-10-30 15:04:44.865143,Sarah Jenkins (Acme VP Product)
+assumption,Warehouse ERP updates inventory stock counts within 500ms of successful checkout tokenization.,Near-instant inventory availability,Add client-side optimistic reservation timer,2026-10-30 15:04:44.865143,Rachel Adams (Logistics Director)
+risk,High-concurrency flash sales trigger inventory overselling without distributed mutex locks.,"Financial loss, reputational damage, order cancellations",Deploy Redis distributed Redlock on SKU inventory decrement,2026-10-31 15:04:44.865143,Sarah Jenkins (Acme VP Product)
+risk,Webhook network retries cause customer double-deduction if webhook receiver lacks database unique constraint.,"Critical compliance penalty, unauthorized charges","Enforce compound unique index on (payment_provider, transaction_id)",2026-10-31 15:04:44.865143,Dr. Marcus Vance (Payments Architect)

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ShopAssure QMS — Requirements Development & Management Dossier</title>
+  <style>
+    @media print {
+      body { font-size: 10pt; }
+      .no-print { display: none; }
+      .page-break { page-break-before: always; }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #0f172a;
+      background: #f8fafc;
+      margin: 0;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .header {
+      border-bottom: 3px solid #1e3a8a;
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    h1 { color: #1e3a8a; margin: 0 0 6px 0; font-size: 24px; }
+    .subtitle { color: #64748b; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 16px;
+      text-align: center;
+    }
+    .kpi-value { font-size: 22px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 600; }
+    h2 {
+      color: #1e3a8a;
+      font-size: 16px;
+      border-left: 4px solid #3b82f6;
+      padding-left: 10px;
+      margin: 28px 0 14px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 24px;
+    }
+    th {
+      background: #1e3a8a;
+      color: #ffffff;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 600;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    tr:nth-child(even) { background: #f8fafc; }
+    .footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      color: #94a3b8;
+      font-size: 11px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>ShopAssure QMS — Requirements Management Dossier</h1>
+        <div class="subtitle">Project: <strong>E-Commerce Core Platform (Checkout & Payments)</strong> | Scope: Full Requirements Development & Management Lifecycle</div>
+        <div class="subtitle">Process Model: Uses concepts from ISO/IEC/IEEE 29148:2018 (Not formally assessed against this standard)</div>
+      </div>
+      <div style="text-align: right;">
+        <span class="badge badge-green">Stage E Active</span>
+        <div style="font-size: 11px; color: #64748b; margin-top: 6px;">Generated: 15-Nov-2026 20:38 UTC</div>
+      </div>
+    </div>
+
+    <!-- KPI Grid -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-value">26</div>
+        <div class="kpi-label">Total Requirements</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">15.4%</div>
+        <div class="kpi-label">RTM Test Coverage</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">v1.0</div>
+        <div class="kpi-label">SRS Baseline</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">2</div>
+        <div class="kpi-label">Change Requests (CCB)</div>
+      </div>
+    </div>
+
+    <!-- Section: Procedure Task Responsibility Matrix -->
+    <h2>1. Procedure Task Responsibility & Governance Matrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Responsibility</th>
+          <th>Template / Checklist</th>
+          <th>Verification Mechanism</th>
+          <th>Approval Authority</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Assess impact of requirements on existing commitments</strong></td><td>CDO (Chief Delivery Officer)</td><td>Estimation</td><td>Estimation review</td><td><span class='badge badge-blue'>CEO</span></td></tr><tr><td><strong>Develop project's functional and non-functional requirements</strong></td><td>BA Team (Lead BA + Business Analysts)</td><td>SRS Document / Use Case</td><td>Review by stakeholders; Prototype; Requirement Review Checklist</td><td><span class='badge badge-blue'>Customer</span></td></tr><tr><td><strong>Establish and maintain bi-directional traceability</strong></td><td>Project Manager (PM)</td><td>Requirement Traceability Matrix (RTM)</td><td>Milestone review</td><td><span class='badge badge-blue'>Project Manager (PM)</span></td></tr><tr><td><strong>Manage change requests</strong></td><td>Project Manager (PM)</td><td>Change Request form</td><td>CCB (Change Control Board)</td><td><span class='badge badge-blue'>Customer</span></td></tr>
+      </tbody>
+    </table>
+
+    <!-- Section: SRS Baselined Requirements Snapshot -->
+    <h2>2. Software Requirements Specification (SRS) Snapshot</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 120px;">Code</th>
+          <th>Requirement Title</th>
+          <th style="width: 90px;">Category</th>
+          <th style="width: 70px;">Priority</th>
+          <th style="width: 90px;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>REQ-01-001</code></td><td><strong>Idempotent Payment Processing & Duplicate Prevention</strong><br><span style='color: #64748b; font-size: 11px;'>1. Every checkout generates a cryptographically unique Idempotency-Key.
+2. Subsequent calls with the...</span></td><td>functional</td><td><span class='badge badge-amber'>critical</span></td><td><span class='badge badge-green'>approved</span></td></tr><tr><td><code>REQ-01-002</code></td><td><strong>Atomic Shopping Cart Pricing & Discount Calculation</strong><br><span style='color: #64748b; font-size: 11px;'>1. Line item prices are fetched directly from master SKU database.
+2. Coupon validity is validated a...</span></td><td>functional</td><td><span class='badge badge-amber'>high</span></td><td><span class='badge badge-green'>approved</span></td></tr><tr><td><code>REQ-01-003</code></td><td><strong>Customer Authentication & Session Protection</strong><br><span style='color: #64748b; font-size: 11px;'>1. Passwords hashed using bcrypt with salt rounds >= 12.
+2. Invalid login attempts throttled after 5...</span></td><td>functional</td><td><span class='badge badge-amber'>high</span></td><td><span class='badge badge-green'>approved</span></td></tr><tr><td><code>REQ-01-004</code></td><td><strong>Real-Time Inventory Reservation & Stock Concurrency</strong><br><span style='color: #64748b; font-size: 11px;'>1. Stock decremented in database transaction with row-level locks.
+2. If stock is 0, checkout is rej...</span></td><td>functional</td><td><span class='badge badge-amber'>high</span></td><td><span class='badge badge-green'>approved</span></td></tr><tr><td><code>REQ-01-005</code></td><td><strong>Customer Returns & Refund Workflow</strong><br><span style='color: #64748b; font-size: 11px;'>1. Customer can select items to return within 30 days of delivery.
+2. Refund initiates back to origi...</span></td><td>functional</td><td><span class='badge badge-amber'>medium</span></td><td><span class='badge badge-green'>submitted</span></td></tr><tr><td><code>REQ-01-006</code></td><td><strong>Store Raw Passwords in Session Cache for Rapid Checkout [Demonstration Data]</strong><br><span style='color: #64748b; font-size: 11px;'>1. Store plaintext user password in session store.
+2. Skip bcrypt cryptographic verification on acti...</span></td><td>security</td><td><span class='badge badge-amber'>critical</span></td><td><span class='badge badge-green'>rejected</span></td></tr><tr><td><code>REQ-ECOM-001</code></td><td><strong>Idempotent Payment Webhook Ingestion Guard</strong><br><span style='color: #64748b; font-size: 11px;'>Given an e-commerce order under Idempotent Payment Webhook Ingestion Guard, When customer or webhook...</span></td><td>functional</td><td><span class='badge badge-amber'>must</span></td><td><span class='badge badge-green'>approved</span></td></tr><tr><td><code>REQ-ECOM-002</code></td><td><strong>Payment Gateway Timeout & Auto-Recovery Protocol</strong><br><span style='color: #64748b; font-size: 11px;'>Given an e-commerce order under Payment Gateway Timeout & Auto-Recovery Protocol, When customer or w...</span></td><td>functional</td><td><span class='badge badge-amber'>must</span></td><td><span class='badge badge-green'>approved</span></td></tr><tr><td><code>REQ-ECOM-003</code></td><td><strong>Automated Instant Customer Refund Processing</strong><br><span style='color: #64748b; font-size: 11px;'>Given an e-commerce order under Automated Instant Customer Refund Processing, When customer or webho...</span></td><td>functional</td><td><span class='badge badge-amber'>must</span></td><td><span class='badge badge-green'>approved</span></td></tr><tr><td><code>REQ-ECOM-004</code></td><td><strong>Sitewide Percentage Coupon Recalculation Engine</strong><br><span style='color: #64748b; font-size: 11px;'>Given an e-commerce order under Sitewide Percentage Coupon Recalculation Engine, When customer or we...</span></td><td>functional</td><td><span class='badge badge-amber'>should</span></td><td><span class='badge badge-green'>approved</span></td></tr>
+      </tbody>
+    </table>
+    <div style="font-size: 11px; color: #64748b; margin-top: -16px; margin-bottom: 24px;">* Showing top 10 requirements of 26. Complete register available in Excel spreadsheet.</div>
+
+    <!-- Section: Bi-directional RTM Matrix -->
+    <div class="page-break"></div>
+    <h2>3. Bi-Directional Traceability Matrix (RTM) Forward & Backward View</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Req Code</th>
+          <th>Requirement Title</th>
+          <th>Architecture Ref</th>
+          <th>Test Cases</th>
+          <th>Test Status</th>
+          <th>Traceability Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>REQ-01-001</code></td><td>Idempotent Payment Processing & Duplicate Prevention</td><td>Prevent Duplicate Payment Processing</td><td>TC-01-001, TC-01-004, TC-01-005, TC-01-009, TC-01-010</td><td><span class='badge badge-green'>pass</span></td><td><span class='badge badge-green'>Complete</span></td></tr><tr><td><code>REQ-01-002</code></td><td>Atomic Shopping Cart Pricing & Discount Calculation</td><td>Ensure Product Prices Match Approved Requirements</td><td>TC-01-002, TC-01-006, TC-01-008</td><td><span class='badge badge-green'>pass</span></td><td><span class='badge badge-amber'>Gap</span></td></tr><tr><td><code>REQ-01-003</code></td><td>Customer Authentication & Session Protection</td><td>Protect Customer and Transaction Data</td><td>TC-01-007, TC-01-012</td><td><span class='badge badge-green'>pass</span></td><td><span class='badge badge-amber'>Gap</span></td></tr><tr><td><code>REQ-01-004</code></td><td>Real-Time Inventory Reservation & Stock Concurrency</td><td>Maintain Accurate Order and Inventory Records</td><td>TC-01-003, TC-01-011</td><td><span class='badge badge-green'>pass</span></td><td><span class='badge badge-amber'>Gap</span></td></tr><tr><td><code>REQ-01-005</code></td><td>Customer Returns & Refund Workflow</td><td>—</td><td>None</td><td><span class='badge badge-blue'>untested</span></td><td><span class='badge badge-amber'>Gap</span></td></tr><tr><td><code>REQ-01-006</code></td><td>Store Raw Passwords in Session Cache for Rapid Checkout [Demonstration Data]</td><td>Protect Customer and Transaction Data</td><td>None</td><td><span class='badge badge-blue'>untested</span></td><td><span class='badge badge-amber'>Gap</span></td></tr><tr><td><code>REQ-ECOM-001</code></td><td>Idempotent Payment Webhook Ingestion Guard</td><td>Prevent Duplicate Payment Processing</td><td>None</td><td><span class='badge badge-blue'>untested</span></td><td><span class='badge badge-amber'>Gap</span></td></tr><tr><td><code>REQ-ECOM-002</code></td><td>Payment Gateway Timeout & Auto-Recovery Protocol</td><td>Prevent Duplicate Payment Processing</td><td>None</td><td><span class='badge badge-blue'>untested</span></td><td><span class='badge badge-amber'>Gap</span></td></tr><tr><td><code>REQ-ECOM-003</code></td><td>Automated Instant Customer Refund Processing</td><td>Prevent Duplicate Payment Processing</td><td>None</td><td><span class='badge badge-blue'>untested</span></td><td><span class='badge badge-amber'>Gap</span></td></tr><tr><td><code>REQ-ECOM-004</code></td><td>Sitewide Percentage Coupon Recalculation Engine</td><td>Automated Test Suite Pass Rate</td><td>None</td><td><span class='badge badge-blue'>untested</span></td><td><span class='badge badge-amber'>Gap</span></td></tr>
+      </tbody>
+    </table>
+
+    <!-- Section: Change Control Board (CCB) Log -->
+    <h2>4. Change Request Control & CCB Governance Log</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>CR Code</th>
+          <th>Title</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>CCB Decision</th>
+          <th>Customer Approval</th>
+          <th>Suspect Links</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>CR-RDM-001-001</code></td><td>Add Instant One-Click Checkout with Apple Pay & Google Pay</td><td>high</td><td><span class='badge badge-blue'>approved</span></td><td>approved</td><td>Sarah Jenkins (Acme VP Product)</td><td><span class='badge badge-amber'>Active</span></td></tr><tr><td><code>CR-RDM-001-002</code></td><td>Dynamic Courier Partner Routing Engine Based on Pin Code Latency</td><td>medium</td><td><span class='badge badge-blue'>ccb_review</span></td><td>Pending Quorum</td><td>—</td><td><span class='badge badge-green'>All Cleared</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="footer">
+      ShopAssure Software Quality Management System (QMS) | Generated for E-Commerce Core Platform (Checkout & Payments) | Immutable Audit Hash: 53512b16d9258b58f1ac...
+    </div>
+  </div>
+</body>
+</html>

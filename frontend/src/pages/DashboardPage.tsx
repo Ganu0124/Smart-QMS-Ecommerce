@@ -99,6 +99,70 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) =
       {/* Active Release Gate Policy Alert */}
       <ReleaseGateAlertBanner onNavigateTab={onNavigateTab} isBlocked={isBlocked} />
 
+      {/* QMS Standard Lifecycle Flow */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center space-x-2">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              QMS Lifecycle Pipeline
+            </span>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-900 font-semibold">
+              QMS Lifecycle Flow
+            </span>
+          </div>
+          <button
+            onClick={() => onNavigateTab('requirements')}
+            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center space-x-1 cursor-pointer"
+          >
+            <span>Open RDM Module</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-xs">
+          <div className="p-2 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div className="font-bold text-slate-700 dark:text-slate-300">1. PLAN</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">Objectives & Scope</div>
+          </div>
+          <div
+            onClick={() => onNavigateTab('requirements')}
+            className="p-2 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700 text-blue-900 dark:text-blue-200 cursor-pointer hover:bg-blue-100 transition-colors"
+          >
+            <div className="font-bold flex items-center justify-center space-x-1">
+              <span>2. DEFINE</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+            </div>
+            <div className="text-[10px] text-blue-700 dark:text-blue-300 mt-0.5">RDM (Stages A-B)</div>
+          </div>
+          <div className="p-2 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div className="font-bold text-slate-700 dark:text-slate-300">3. EXECUTE</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">Design & Code Tasks</div>
+          </div>
+          <div
+            onClick={() => onNavigateTab('requirements')}
+            className="p-2 rounded bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-300 dark:border-indigo-700 text-indigo-900 dark:text-indigo-200 cursor-pointer hover:bg-indigo-100 transition-colors"
+          >
+            <div className="font-bold flex items-center justify-center space-x-1">
+              <span>4. VERIFY</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
+            </div>
+            <div className="text-[10px] text-indigo-700 dark:text-indigo-300 mt-0.5">RTM & CCB (C-E)</div>
+          </div>
+          <div className="p-2 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div className="font-bold text-slate-700 dark:text-slate-300">5. MEASURE</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">DevP, CRe, DocRe</div>
+          </div>
+          <div className="p-2 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div className="font-bold text-slate-700 dark:text-slate-300">6. REPORT</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">Audit & Baselines</div>
+          </div>
+          <div className="p-2 rounded bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div className="font-bold text-slate-700 dark:text-slate-300">7. IMPROVE</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">CAPA & Prevention</div>
+          </div>
+        </div>
+      </div>
+
       {/* Primary KPI Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Release Status */}
@@ -327,8 +391,60 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) =
         </div>
       </div>
 
+      {/* Transaction Defect Taxonomy & Sub-Type Breakdown */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+              <Bug className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <span>E-Commerce Transaction Defect Taxonomy Breakdown</span>
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Two-level classification with severity-weighted risk: {metrics.severity_weighted_points ?? 0} pts • Defect Removal Efficiency (DRE): {metrics.defect_removal_efficiency ?? 75.0}%
+            </p>
+          </div>
+          <button
+            onClick={() => onNavigateTab('defects')}
+            className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center space-x-1 cursor-pointer self-start sm:self-auto"
+          >
+            <span>View Defect Register</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">
+          {[
+            { code: 'TXN-DUP', label: 'Duplicate Payment', desc: 'Idempotency key missing', color: 'border-red-300 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/20 text-red-900 dark:text-red-200' },
+            { code: 'TXN-FAIL', label: 'Gateway Timeout', desc: 'Atomic order failure', color: 'border-amber-300 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 text-amber-900 dark:text-amber-200' },
+            { code: 'TXN-AMT', label: 'Amount Mismatch', desc: 'Rounding/Tax/Promo', color: 'border-yellow-300 dark:border-yellow-900/60 bg-yellow-50/50 dark:bg-yellow-950/20 text-yellow-900 dark:text-yellow-200' },
+            { code: 'TXN-STATE', label: 'State Desync', desc: 'Stuck in pending state', color: 'border-blue-300 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/20 text-blue-900 dark:text-blue-200' },
+            { code: 'TXN-INV', label: 'Inventory Oversell', desc: 'Lock expired too early', color: 'border-purple-300 dark:border-purple-900/60 bg-purple-50/50 dark:bg-purple-950/20 text-purple-900 dark:text-purple-200' },
+            { code: 'DAT-PROD', label: 'Product Info Sync', desc: 'Price/stock cache delay', color: 'border-teal-300 dark:border-teal-900/60 bg-teal-50/50 dark:bg-teal-950/20 text-teal-900 dark:text-teal-200' },
+            { code: 'DLV', label: 'Delivery Tracking', desc: 'Carrier webhook delay', color: 'border-slate-300 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-800 dark:text-slate-200' },
+          ].map((item) => {
+            const count = metrics.subtype_breakdown?.[item.code] ?? 0;
+            return (
+              <div
+                key={item.code}
+                onClick={() => onNavigateTab('defects')}
+                className={`p-2.5 rounded-lg border transition-all hover:shadow-xs cursor-pointer ${item.color}`}
+              >
+                <div className="flex items-center justify-between font-mono font-bold">
+                  <span>{item.code}</span>
+                  <span className="text-sm px-1.5 py-0.2 rounded-full bg-white dark:bg-slate-900 shadow-xs font-bold">
+                    {count}
+                  </span>
+                </div>
+                <div className="font-semibold mt-1 text-[11px] truncate">{item.label}</div>
+                <div className="text-[10px] opacity-75 mt-0.5 line-clamp-1">{item.desc}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Secondary Metric Highlights */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <div className="p-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Defect Density</span>
           <div className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">{metrics.defect_density} def/req</div>
@@ -338,6 +454,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) =
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Defect Leakage</span>
           <div className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">{metrics.defect_leakage}%</div>
           <span className="text-[11px] text-green-700 dark:text-green-400 font-medium">Zero tolerance</span>
+        </div>
+        <div className="p-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Defect Removal (DRE)</span>
+          <div className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">{metrics.defect_removal_efficiency ?? 75.0}%</div>
+          <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Pre-UAT detection</span>
         </div>
         <div className="p-4 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Mean Time To Resolve</span>

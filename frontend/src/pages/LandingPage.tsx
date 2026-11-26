@@ -40,9 +40,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp }) => {
     },
     {
       phase: 'DEFINE',
-      title: 'Requirements & Acceptance Criteria',
-      desc: 'Formulate immutable functional specifications with measurable acceptance criteria. 10-point checklist ensures clarity and testability prior to approval.',
-      badge: 'Step 2: Specifications',
+      title: 'Requirements Development & Management (RDM)',
+      desc: 'Execute 5-stage procedure: elicit customer needs, derive unstated needs, resolve conflicts, record prototypes, and establish immutable SRS baselines with customer sign-off.',
+      badge: 'Step 2: Specifications (RDM)',
       icon: FileText,
     },
     {
@@ -54,9 +54,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp }) => {
     },
     {
       phase: 'VERIFY',
-      title: '12 E-Commerce Test Scenarios',
-      desc: 'Execute rigorous test suites covering payment webhook idempotency, cart pricing recalculations, inventory locking, and order status transitions.',
-      badge: 'Step 4: Quality Gate',
+      title: 'Bi-directional Traceability & CCB Gates',
+      desc: 'Maintain bi-directional RTM linking business needs to code and test cases. Enforce 3-member CCB quorum, customer approval, and suspect artifact clearance.',
+      badge: 'Step 4: Quality Gate & RTM',
       icon: FlaskConical,
     },
     {
@@ -574,7 +574,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp }) => {
 
           <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
             <p>© {currentYear} {brandConfig.companyName}. All rights reserved.</p>
-            <p>Engineered in compliance with ISO/IEC 25010 Software Quality Engineering Standards.</p>
+            <p>Uses concepts from ISO/IEC 25010 Software Quality Model (Not formally assessed against this standard).</p>
           </div>
         </div>
       </footer>
