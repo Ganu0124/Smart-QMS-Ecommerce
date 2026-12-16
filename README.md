@@ -1,6 +1,4 @@
-# ShopAssure QMS — E-Commerce Quality Management Suite
 
-<div align="center">
 
 **Software Quality. Verified at Every Stage.**  
 *A prototype Software Quality Management System (QMS) engineered for high-concurrency e-commerce development organizations, structured across the PLAN → DEFINE → EXECUTE → VERIFY → MEASURE → REPORT → IMPROVE lifecycle. Built with FastAPI, SQLite, React, and TypeScript.*
